@@ -6,11 +6,12 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
-from zipfile import ZipFile
+from zipfile import ZipFile, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import package_trial as kit
+import install
 
 
 class Distribution(unittest.TestCase):
@@ -46,6 +47,18 @@ class Distribution(unittest.TestCase):
                         short = name.split("/", 1)[1]
                         if short not in ("METADATA", "RECORD", "WHEEL", "entry_points.txt"):
                             self.assertEqual(package.read(name), approved[short])
+
+    def test_archive_bytes_independent_of_host_compressor(self):
+        bundle = kit.make(self.root / "dist")
+        with ZipFile(bundle) as archive:
+            wheel, = (n for n in archive.namelist() if n.endswith(".whl"))
+            with ZipFile(BytesIO(archive.read(wheel))) as package, ZipFile(BytesIO(install.package())) as app:
+                for artifact in (archive, package, app):
+                    for info in artifact.infolist():
+                        self.assertEqual(info.compress_type, ZIP_STORED)
+                        self.assertEqual(info.date_time, (1980, 1, 1, 0, 0, 0))
+                        self.assertEqual(info.create_system, 3)
+                        self.assertEqual(info.external_attr, 0o100644 << 16)
 
     def test_missing_approval_also_blocks_nested_wheel(self):
         files = kit.sources()

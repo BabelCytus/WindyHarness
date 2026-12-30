@@ -19,7 +19,7 @@
 
 按 [Codex 官方指南](https://developers.openai.com/codex/quickstart/) 安装并登录。在**本机**打开上一步打印的 `WH-Lab`，核对 `garden.csv` 所在目录。只信任自己检查过的项目。Codex 的请求遵循你的账号、额度和数据设置。练习只用虚构数据。
 
-在 Codex 输入框中选择或输入 [项目技能](../skills/windy-research/SKILL.md)，发送这一句。
+如果有多个文件夹，把 WH-Lab 设成主目录。桌面端可用 `@` 选择 [项目技能](../skills/windy-research/SKILL.md)，命令行或 IDE 可用 `/skills` 或 `$`。选好后粘贴技能名后面的文字，也可直接在 Codex 输入下方整句。
 
 > $windy-research 用 solo 检查 garden.csv 是否每块都不超过 8 lx，先封存初判，记录反例后保存检查点，先不结题。
 

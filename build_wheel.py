@@ -5,9 +5,9 @@ from base64 import urlsafe_b64encode
 from hashlib import sha256
 from pathlib import Path
 import tomllib
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZipFile
 
-from install import MODULES
+from install import MODULES, write_member
 from windyharness import __version__
 from windyharness.store import read
 
@@ -47,8 +47,5 @@ def assemble(wheel_directory, source):
     name = f"{base}-py3-none-any.whl"
     with ZipFile(Path(wheel_directory) / name, "w") as wheel:
         for path, data in sorted(files.items()):
-            item = ZipInfo(path)
-            item.create_system = 3
-            item.external_attr = 0o100644 << 16
-            wheel.writestr(item, data, compress_type=ZIP_DEFLATED)
+            write_member(wheel, path, data)
     return name

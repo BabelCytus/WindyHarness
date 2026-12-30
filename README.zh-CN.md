@@ -23,7 +23,7 @@
 
 ## 一句话启动 Codex 练习
 
-在解压目录运行 Windows 的 `py -3 -IB connect.py demo` 或 macOS / Linux 的 `python3 -IB connect.py demo`。打开输出中的本地 **WH-Lab** 项目，在 Codex 输入框发送以下一句话。
+在解压目录运行 Windows 的 `py -3 -IB connect.py demo` 或 macOS / Linux 的 `python3 -IB connect.py demo`。打开输出中的本地 **WH-Lab** 项目，在 Codex 输入框发送以下一句话。若使用桌面技能选择器，用 `@` 选中 windy-research，随后只需粘贴技能名之后的文字。
 
 > $windy-research 用 solo 检查 garden.csv 是否每块都不超过 8 lx，先封存初判，记录反例后保存检查点，先不结题。
 
@@ -85,4 +85,4 @@ python3 -IB local-bin/current.pyz --version
 
 账本在项目的 `private/pstack/windy-v1/` 下。程序不上传日志、不开网页服务，不写入用户级配置。保管好项目、快照及重定向输出。POSIX 检查账本属主和权限。Windows 使用本地个人目录继承权限，未验证完整 ACL。避免过深路径，未启用长路径时建议项目根少于 70 个字符。信任本机同一账户，文件摘要无法防止同权限整体重写。
 
-各版本实测状态见 [GitHub Actions](https://github.com/BabelCytus/WindyHarness/actions)。[手动矩阵](.github/workflows/portable.yml)覆盖三系统与 3.11–3.15。用 `python3 -IB -m unittest discover -s tests -v` 运行测试。兼容的 Linux 可另设 `WH_TEST_SANDBOX=1`。用 `python3 -IB tools/check_kit.py` 在临时环境复建并验证安装，需 venv 和 pip。打包只取 [允许文件](RELEASE.txt) 并生成 wheel 与内部 SHA256SUMS。[MIT 许可及来源](NOTICE.md)。[反馈时只给脱敏复现步骤](FEEDBACK.md)。
+各版本实测状态见 [GitHub Actions](https://github.com/BabelCytus/WindyHarness/actions)。[手动矩阵](.github/workflows/portable.yml)覆盖三系统与 3.11–3.15。用 `python3 -IB -m unittest discover -s tests -v` 运行测试。兼容的 Linux 可另设 `WH_TEST_SANDBOX=1`。用 `python3 -IB tools/check_kit.py` 在临时环境复建并验证安装，需 venv 和 pip。打包只取 [允许文件](RELEASE.txt) 并生成 wheel 与内部 SHA256SUMS。为方便跨平台复核，所有归档统一元数据并使用 ZIP 原样存储，检出源码时请保留 LF 换行。[MIT 许可及来源](NOTICE.md)。[反馈时只给脱敏复现步骤](FEEDBACK.md)。

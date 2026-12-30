@@ -39,6 +39,7 @@ def exercise(root):
     call(source, *py, "connect.py", "demo", practice)
     require((skill / "SKILL.md").is_file(), "Missing skill instructions")
     program = skill / "bin/current.pyz"
+    print(digest(program.read_bytes()), " current.pyz")
     call(practice, *py, program, "panel", "--out", "progress.json")
     json.loads((practice / "progress.json").read_text(encoding="utf-8"))
     require("350" in call(practice, *py, program, "watch", "--samples", "usage.json", "--once"),
@@ -61,6 +62,7 @@ def exercise(root):
     command = scripts / ("windyharness" + suffix)
     pip = [python, "-IB", "-m", "pip", "--isolated", "--disable-pip-version-check", "--no-cache-dir"]
     wheel, = (source / "wheels").glob("*.whl")
+    print(digest(wheel.read_bytes()), "", wheel.name)
     for package in (wheel, source):
         call(root, *pip, "install", "--no-index", "--no-deps", package)
         version = call(project, command, "--version").strip()
@@ -72,7 +74,7 @@ def exercise(root):
         require(audit["changed"] == [] and audit["check"] == "integrity_only", "Changed evidence")
         call(root, *pip, "uninstall", "-y", "windyharness")
         require(not command.exists() and (project / "garden.csv").exists(), "Unexpected deletion")
-    print(f"{version} · ZIP / project skill / zipapp / wheel / source / CLI / audit / uninstall OK")
+    print(f"{version} - ZIP / project skill / zipapp / wheel / source / CLI / audit / uninstall OK")
 
 
 if __name__ == "__main__":

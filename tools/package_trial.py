@@ -5,11 +5,12 @@ import argparse
 from pathlib import Path
 import sys
 import tempfile
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from build_wheel import assemble
+from install import write_member
 from windyharness import __version__
 from windyharness.store import digest, read, relative, require
 
@@ -44,10 +45,7 @@ def make(dest):
     path = dest / (folder + ".zip")
     with ZipFile(path, "x") as archive:
         for name, data in sorted(files.items()):
-            entry = ZipInfo(folder + "/" + name)
-            entry.create_system = 3
-            entry.external_attr = 0o100644 << 16
-            archive.writestr(entry, data, compress_type=ZIP_DEFLATED)
+            write_member(archive, folder + "/" + name, data)
     checksum = f"{digest(path.read_bytes())}  {path.name}\n"
     with (dest / "SHA256SUMS").open("x", encoding="ascii", newline="\n") as f:
         f.write(checksum)

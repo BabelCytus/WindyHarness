@@ -24,3 +24,45 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -IB -m unittest discover -s tests -v
       - run: python -IB tools/check_kit.py
+      - name: Follow the PowerShell guide in a fresh project
+        if: runner.os == 'Windows' && matrix.python == '3.14'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (Get-Command py -ErrorAction SilentlyContinue) {
+            py -3 --version
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          # Use the Python selected by the matrix, as in the guide's python fallback.
+          python -IB connect.py demo
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -IB connect.py status "$HOME/WH-Lab"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Push-Location "$HOME/WH-Lab"
+          $wh = ".agents/skills/windy-research/bin/current.pyz"
+          $frame = python -IB $wh watch --samples usage.json --once
+          if ($LASTEXITCODE -or -not ($frame -match '350')) { throw "Expected simulated usage" }
+          python -IB $wh panel --out progress.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-Content progress.json -Raw -Encoding UTF8 | ConvertFrom-Json).source -ne 'none') {
+            throw "Unexpected source"
+          }
+          Pop-Location
+          python -IB connect.py uninstall "$HOME/WH-Lab"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (-not (Test-Path "$HOME/WH-Lab/garden.csv")) { throw "Missing user file" }
+      - name: Follow the macOS Terminal guide in a fresh project
+        if: runner.os == 'macOS' && matrix.python == '3.14'
+        shell: /bin/zsh -e {0}
+        run: |
+          set -o pipefail
+          python3 -IB connect.py demo
+          python3 -IB connect.py status "$HOME/WH-Lab"
+          cd "$HOME/WH-Lab"
+          wh=".agents/skills/windy-research/bin/current.pyz"
+          python3 -IB "$wh" watch --samples usage.json --once | grep 350
+          python3 -IB "$wh" panel --out progress.json
+          grep '"source":"none"' progress.json
+          cd "$GITHUB_WORKSPACE"
+          python3 -IB connect.py uninstall "$HOME/WH-Lab"
+          test -f "$HOME/WH-Lab/garden.csv"

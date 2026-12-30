@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -21,15 +21,23 @@ NAMES = ("current.pyz", "previous.pyz")
 ACTIONS = ("install", "rollback", "uninstall")
 
 
+def write_member(archive, name, data):
+    # 固定 ZIP 元数据并原样存储小文件，避免系统压缩库差异让同一构建产生两种摘要。
+    item = ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+    item.create_system = 3
+    item.external_attr = 0o100644 << 16
+    archive.writestr(item, data, compress_type=ZIP_STORED)
+
+
 def package():
     output = BytesIO()
     with ZipFile(output, "w") as archive:
         # 直接运行归档内的包，避免把安装前缀加入模块搜索路径。
-        archive.writestr(ZipInfo("__main__.py"),
-                         "from windyharness.cli import main\nraise SystemExit(main())\n")
+        write_member(archive, "__main__.py",
+                     "from windyharness.cli import main\nraise SystemExit(main())\n")
         for module in MODULES:
             name = f"windyharness/{module}.py"
-            archive.writestr(ZipInfo(name), read(ROOT / name), compress_type=ZIP_DEFLATED)
+            write_member(archive, name, read(ROOT / name))
     return output.getvalue()
 
 
