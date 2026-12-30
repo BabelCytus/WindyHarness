@@ -46,6 +46,19 @@ class Files(unittest.TestCase):
         self.assertFalse(dashboard.snapshot(self.project)["tasks"])
         self.assertFalse(list(self.project.iterdir()))
 
+    def test_path_and_handle_after_metadata_change(self):
+        path = self.project / "reading.csv"
+        path.write_bytes(b"lux\n11\n")
+        os.utime(path, (1700000000, 1700000000))
+        with store.opened(self.project, path.name) as stream:
+            self.assertEqual(store.signature(path.lstat()), store.signature(os.fstat(stream.fileno())))
+            self.assertEqual(stream.read(), b"lux\n11\n")
+        # 同长度的变化也应拒绝，即便底层时间戳精度不满一秒。
+        with self.assertRaisesRegex(ValueError, "读取期间文件变化"):
+            with store.opened(self.project, path.name):
+                path.write_bytes(b"lux\n10\n")
+                os.utime(path, (1700000020, 1700000020))
+
     def test_probe_and_exit(self):
         # 子进程分别尝试进入已有写锁、持锁直接退出。仅结束此测试新建的解释器。
         code = """

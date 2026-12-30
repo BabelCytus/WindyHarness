@@ -100,7 +100,13 @@ def regular(path):
 
 
 def signature(info):
-    return [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns]
+    # Windows 上 Python 3.12 起路径和句柄的 ctime 可能分别表示创建与变更时间。
+    # 比较同一语义的创建时间。内容是否改变仍由写入时间、大小和独立重读检查。
+    if os.name == "nt" and hasattr(info, "st_birthtime_ns"):
+        stamp = info.st_birthtime_ns
+    else:
+        stamp = info.st_ctime_ns
+    return [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, stamp]
 
 
 def _open_read(root, name):
@@ -136,6 +142,9 @@ def opened(root, name, *, growing=False):
                     "源日志被替换或截断")
         else:
             require(signature(after) == signature(before), "读取期间文件变化")
+            if os.name == "nt":
+                # 同一个句柄内仍可比较变更时间，避免忽略打开后的元数据变化。
+                require(os.fstat(stream.fileno()).st_ctime_ns == info.st_ctime_ns, "读取期间文件变化")
 
 
 def read(path, limit=None):
