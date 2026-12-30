@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WindyHarness 0.2.1 · 从这里开始 / Start here</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f3;color:#163a39;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:950px;margin:auto;padding:28px 22px}
+header,footer{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+header{border-bottom:1px solid #c2d6ce;padding-bottom:18px}
+header b{font-size:20px;letter-spacing:-.6px}
+header span{font:600 13px ui-monospace,monospace;color:#066957}
+h1{font-size:clamp(27px,4.7vw,42px);letter-spacing:-.04em;line-height:1.24;margin:30px 0 8px}
+h2{font-size:18px;margin:0 0 12px}
+p{margin:6px 0}
+a{color:#026454;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr));gap:16px;margin:22px 0}
+section{padding:22px;border-radius:16px;background:white;border:1px solid #d0e1da;min-width:0}
+code{font:600 .92em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.run{background:#113e39;color:#f3ffec;display:block;line-height:1.6;padding:14px;border-radius:9px;user-select:all}
+small,[lang=en]{color:#455f60;font-size:14px;display:block}
+small{margin-top:10px}
+.read{padding:18px 22px;background:#e2efe6;border-left:4px solid #07705c;border-radius:0 12px 12px 0}
+footer{margin-top:24px;font-size:14px}
+footer a{font-weight:600}
+</style></head>
+<body><main>
+<header><b>WindyHarness &nbsp; <span>0.2.1</span></b><span>LOCAL TRIAL &nbsp; / &nbsp; 离线试用</span></header>
+<h1>夜花园里，哪块地太亮了？</h1>
+<p lang="en">Which plot is too bright? Check the evidence in a fictional garden.</p>
+<p>将整个压缩包解压到自己的本地目录，在含 <code>wh.py</code> 的文件夹打开终端。需要 Python 3.11 或以上，无需安装插件或登录。</p>
+<p lang="en">Extract the full ZIP to a private local folder. Open a terminal beside wh.py with Python 3.11 or newer. No plugin or account needed.</p>
+<div class="grid">
+<section><h2>Windows · PowerShell</h2><code class="run">py -3 -IB wh.py demo --watch</code>
+<small>找不到 py 时可用 python 代替 py -3。<br>Use python in place of py -3 if needed.</small></section>
+<section><h2>Linux &amp; macOS · Terminal</h2><code class="run">python3 -IB wh.py demo --watch</code>
+<small>只看结果可去掉 --watch。<br>Omit --watch for a single run.</small></section>
+</div>
+<div class="read"><h2>核对第 4 行 &nbsp; / &nbsp; Check line 4</h2>
+<p>上限 8 lx。<b>ivy 测得 11 lx</b>，moss 恰好达标。面板应显示 1 项已结，1 个反例，350 个模拟 Token。按 <b>Ctrl+C</b> 停止。</p>
+<p lang="en">Ivy exceeds 8 lx, moss meets the limit. Expect one closed task, one counterexample and 350 simulated tokens. Press Ctrl+C to stop.</p>
+</div>
+<p style="margin-top:18px">打开 <a href="panel.html">离线快照面板</a>，选择 <code>night-garden/panel.json</code>。再次演示可用 <code>demo garden-2 --watch</code>。现有目录会保留。</p>
+<p lang="en">Open the <a href="panel.html">snapshot viewer</a> and select night-garden/panel.json. For another run use demo garden-2 --watch. Existing folders are preserved.</p>
+<h2>在 Codex 练习 / Try Codex</h2>
+<p>在解压目录运行下方命令，选择对应系统的一条。打开输出中的本机项目 <b>WH-Lab</b>。Codex 需要另行登录，使用你的账号额度。</p>
+<p lang="en">Run one command in the kit. Open the resulting local WH-Lab folder in Codex. Sign in separately. Account limits apply.</p>
+<div class="grid"><section><b>Windows</b><code class="run">py -3 -IB connect.py demo</code></section><section><b>macOS / Linux</b><code class="run">python3 -IB connect.py demo</code></section></div>
+<p>在 Codex 输入 / Send this in Codex</p>
+<code class="run">$windy-research 用 solo 检查 garden.csv 是否每块都不超过 8 lx，先封存初判，记录反例后保存检查点，先不结题。</code>
+<p><a href="docs/first-project.zh-CN.md">接续与卸载 / Project guide</a></p>
+<footer><a href="README.zh-CN.md">中文说明</a><a href="README.md">English guide</a><a href="docs/watch.md">用量来源 / Usage</a><a href="FEEDBACK.md">反馈 / Feedback</a></footer>
+</main></body></html>

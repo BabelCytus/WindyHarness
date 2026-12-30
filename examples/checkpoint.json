@@ -1,0 +1,18 @@
+{
+  "hypothesis": "Weight alone may accept a future record.",
+  "criteria": "Check age, station and sequence.",
+  "evidence": [
+    "share/reader.py",
+    "share/scans.csv"
+  ],
+  "failures": [
+    "A negative age warrants review."
+  ],
+  "open": [
+    "Station?"
+  ],
+  "resume": "Review the origin independently.",
+  "scope": "Synthetic scanner only",
+  "invalidate": "Receiver or clock changes",
+  "running": []
+}

@@ -1,0 +1,24 @@
+{
+  "hypothesis": "Review timing and test whether equal weights prove origin",
+  "assumptions": [
+    "monotonic ms",
+    "inclusive [0,30]"
+  ],
+  "evidence": [
+    [
+      "scans.csv",
+      19,
+      19
+    ]
+  ],
+  "finding": "Accepted boundary ages [0, 30]",
+  "failures": [
+    "19"
+  ],
+  "open": [
+    "same value implies same station?"
+  ],
+  "experiments": [
+    "change station only"
+  ]
+}

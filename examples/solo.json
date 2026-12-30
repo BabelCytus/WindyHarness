@@ -1,0 +1,6 @@
+{
+  "mode": "solo",
+  "goal": "Audit the receiver on one monotonic millisecond clock. Demand a matching station, age in [0,30] ms and a sequence above the last accepted one. Find unsafe acceptances.",
+  "revision": "v1",
+  "classification": "synthetic"
+}

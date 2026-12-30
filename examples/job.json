@@ -1,0 +1,10 @@
+{
+  "goal": "Enumerate the timing conditions",
+  "method": "closed interval, ms",
+  "revision": "v1",
+  "role": "verifier",
+  "inputs": [
+    "share/reader.py",
+    "share/scans.csv"
+  ]
+}

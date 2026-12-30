@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>WindyHarness · 本地研究观测</title>
+<style>body{background:#f0f4f3;margin:0 auto;width:94%;max-width:1190px;padding:25px 0}</style>
+</head><body>
+<!-- windy:begin -->
+<style>
+#wh{--deep:#13343b;--teal:#007564;--gray:#526b72;--edge:#d7e2e0;--wash:#edf6f3;--paper:#fff;--rust:#92451f;background:var(--paper);font:14px/1.6 system-ui,"Noto Sans CJK SC",sans-serif;color:var(--deep);border:1px solid var(--edge);border-radius:16px;padding:clamp(15px,2.6vw,30px);margin:20px 0;min-width:0}
+#wh *{box-sizing:border-box;font-variant-numeric:tabular-nums}
+#wh h2,#wh h3,#wh p{margin:0}#wh h2{font-size:23px;line-height:1.42;color:var(--deep)}
+#wh h3{font-size:16px}#wh p,#wh small{font-size:13px;color:var(--gray)}
+#wh .wh-header,#wh .wh-actions,#wh .wh-flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#wh button,#wh .wh-file{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:600;border-radius:9px;border:1px solid var(--edge);padding:7px 15px;cursor:pointer;background:#fff;color:var(--deep)}
+#wh .wh-file{background:var(--teal);color:#fff;border-color:var(--teal)}
+#wh button:hover,#wh .wh-file:hover{filter:brightness(.94)}
+#wh .wh-file:focus-within{outline:3px solid #d48833}#wh-file{position:absolute;width:1px;height:1px;opacity:0}
+#wh .wh-tag{display:inline-block;font:600 12px system-ui;color:var(--teal);background:#e4f5ed;padding:5px 9px;border-radius:6px}
+#wh .wh-tag.simulated,#wh .wh-tag.estimated{background:#fff1de;color:var(--rust)}
+#wh-status{margin:15px 0 0!important;border-top:1px solid var(--edge);padding-top:12px}
+#wh .wh-metrics,#wh .wh-models{display:grid;gap:14px;margin:15px 0}
+#wh .wh-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+#wh .wh-models{grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}
+#wh .wh-tile,#wh .wh-model{padding:17px;border-radius:12px;min-width:0;overflow-wrap:anywhere}
+#wh .wh-tile{background:var(--wash)}
+#wh .wh-tile b{display:block;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.4px;line-height:1.45}
+#wh .wh-model{border:1px solid var(--edge)}
+#wh .wh-big{font-size:28px;line-height:1.5;font-weight:700;color:var(--teal)}
+#wh svg{display:block;width:100%;height:72px;overflow:visible;margin:8px 0}
+#wh .wh-split{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;margin:10px 0}
+#wh .wh-split span{display:flex;gap:5px;justify-content:space-between;flex-wrap:wrap}
+#wh .wh-wide{overflow:auto;margin-top:10px}
+#wh table{width:100%;border-collapse:collapse;font-size:13px}
+#wh th,#wh td{text-align:left;white-space:nowrap;border-bottom:1px solid var(--edge);padding:10px}
+#wh th{background:#f3f6f5;color:var(--gray);font-weight:600}
+#wh .wh-tips{padding:12px 15px;border-left:3px solid var(--teal);background:var(--wash);margin-top:16px;font-size:13px}
+#wh .wh-fine{margin-top:13px}
+#wh .wh-trend{font-size:12px;color:var(--teal);padding:3px 9px}
+#wh .wh-legend{font-size:12px;margin-top:5px}
+@media(max-width:690px){
+  #wh .wh-wide thead{position:absolute;clip-path:inset(100%);height:1px;overflow:hidden}
+  #wh .wh-wide tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin-bottom:10px}
+  #wh .wh-wide td{display:block;padding:4px 0;white-space:normal;overflow-wrap:anywhere}
+  #wh .wh-wide td::before{content:attr(data-label);display:block;color:var(--gray);font-size:12px}
+}
+@media(max-width:690px){#wh .wh-metrics{grid-template-columns:1fr 1fr;gap:8px}#wh .wh-tile,#wh .wh-model{padding:11px}#wh .wh-split{grid-template-columns:1fr}#wh .wh-actions{gap:7px}#wh button,#wh .wh-file{padding:7px 10px}}
+</style>
+<div id="wh" role="region" aria-label="WindyHarness 本地研究观测">
+  <div class="wh-header">
+    <div><h2>研究与用量观测</h2><p>WindyHarness · 仅在本页读取快照，不上传、不自动压缩或切换会话。</p></div>
+    <div class="wh-actions"><button type="button" id="wh-demo">试用虚构数据</button><label class="wh-file">选择本地快照<input id="wh-file" type="file" accept=".json,application/json"></label></div>
+  </div>
+  <p id="wh-status" role="status">可选用 night-garden/panel.json。进度用 panel 导出，用量另选 --source project 或 --source receipts。</p>
+  <div id="wh-view"></div>
+</div>
+<script>
+(()=>{
+"use strict";
+const get=id=>document.getElementById("wh-"+id);
+const text=(parent,tag,value,cls="")=>{
+  const e=document.createElement(tag);
+  if(cls)e.className=cls;
+  if(value!==null)e.textContent=value;
+  parent.appendChild(e);return e;
+};
+const num=value=>Number.isFinite(value)?value.toLocaleString("zh-CN",{maximumFractionDigits:2}):"未观测";
+const pct=value=>Number.isFinite(value)?num(value)+"%":"未观测";
+const labels={observed:"实录",simulated:"模拟",estimated:"推算"};
+const mode={engineering:"实现 / 源码审查",research:"本机验收 / 独立复算",solo:"主线程独立推进",blind:"推导 / 理论盲审"};
+const stage={await_codex:"待主线程初判",local_review:"本地复核",preview:"待外发许可",delivery_unknown:"交付待核",
+  ready_to_exchange:"双方已封存",exchanged:"已交换",joint_review:"回应已收",proposal:"待复核程序",
+  blocked:"预检未发送",uncertain:"交付不明，禁止重发",stalled:"停止重复调查",unverified:"答复待核",
+  held:"已暂缓，旧授权已撤销",budget_stop:"已达轮次上限",closed:"已登记裁定"};
+const actions={wait:"写入中，等待",original_version:"以原版本接续",check_receipt:"可本地核收",verify_delivery:"核实交付，勿重发",
+  seal:"封存主线程初判",review_consent:"核对本轮许可",exchange:"本地交换",verify:"按原件裁定",inspect_code:"审阅提议程序",
+  local_fallback:"先做本地工作",resume_local:"本地恢复后重新核准",audit:"复核原件",investigate_locally:"保留未决并查证"};
+const tips={check_journal:"部分账本未能核验，当前统计不完整。保留原件并用 overview 定位。",
+  retain_session:"存在运行任务或未确认回执，保留原会话并核对现场。",
+  check_prefix:"空闲后出现零缓存输入，可检查前缀变化与服务端读数。",
+  reuse_refs:"同版复用已启用。争议处可用 --force 重新读取。",
+  continue_local:"外部预检未通过，先推进独立的本地工作。",review_exceptions:"检查点保留了失败或未决项，接续时请优先核对。"};
+function graph(box,trend){
+  const ns="http://www.w3.org/2000/svg";
+  const data=trend.slice(-36).map(([at,input,cached,output,total])=>{
+    const fresh=Number.isFinite(input)&&Number.isFinite(cached)&&input>=cached?input-cached:null;
+    return [at,input,cached,output,total,fresh];
+  });
+  const paired=data.some(d=>d[5]!==null);
+  const hasOutput=data.some(d=>Number.isFinite(d[3]));
+  const chart=text(box,"div",null);
+  const foot=text(box,"div",null,"wh-flex");
+  const label=text(foot,"p",null,"wh-legend");
+  const button=paired?text(foot,"button",null,"wh-trend"):null;
+  function draw(detail){
+    const svg=document.createElementNS(ns,"svg");
+    svg.setAttribute("viewBox","0 0 360 72");svg.setAttribute("preserveAspectRatio","none");
+    const series=detail?[[5,"#006e60","未缓存输入"],[3,"#b66d28","输出"]]:
+      [[4,"#cbd7da","总量"],[1,"#76a9b6","输入"],[2,"#006e60","缓存输入"]];
+    const top=Math.max(1,...data.flatMap(d=>series.map(([j])=>d[j])).filter(Number.isFinite));
+    const desc=detail?"绿色未缓存输入"+(hasOutput?"，橙色输出":""):
+      (paired?"灰色总量，蓝色输入，绿色缓存输入":"灰色总量");
+    label.textContent="最近 "+data.length+" 条 · "+desc;
+    svg.setAttribute("role","img");svg.setAttribute("aria-label",label.textContent);
+    data.forEach((d,i)=>{
+      const width=360/data.length, bar=detail&&hasOutput?(width-2)/2:width-2;
+      series.forEach(([j,color,name],k)=>{
+        if(!Number.isFinite(d[j]))return;
+        const rect=document.createElementNS(ns,"rect"),h=Math.max(0,70*d[j]/top);
+        const x=i*width+1+(detail?k*bar:0);
+        for(const [key,value] of Object.entries({x,y:71-h,width:bar,height:h,rx:1,fill:color}))rect.setAttribute(key,value);
+        const title=document.createElementNS(ns,"title");
+        title.textContent=new Date(d[0]*1000).toLocaleString()+" · "+name+" "+num(d[j]);
+        rect.appendChild(title);svg.appendChild(rect);
+      });
+    });
+    chart.replaceChildren(svg);
+    if(button){
+      button.type="button";
+      button.textContent=detail?"查看总量":"查看未缓存输入";
+      button.onclick=()=>draw(!detail);
+    }
+  }
+  draw(paired);
+}
+function render(d,source){
+  if(d.schema!=="wh-observe-1"||!Array.isArray(d.observations)||!Array.isArray(d.tasks)||!d.reads)throw Error();
+  const target=document.createDocumentFragment();
+  const r=d.reads,c=d.checkpoints;
+  const metrics=text(target,"div",null,"wh-metrics");
+  function tile(label,value,hint){
+    const box=text(metrics,"div",null,"wh-tile");
+    text(box,"small",label);text(box,"b",value);text(box,"small",hint);
+  }
+  tile("进度 · 已裁定 / 任务",d.tasks.length?d.tasks.filter(x=>x.phase==="closed").length+" / "+d.tasks.length:"暂无任务","裁定可能保留分歧");
+  if(c.count==null)tile("检查点","未导入","未统计历史任务");
+  else tile("检查点",num(c.count),"未决 "+num(c.open||0)+" · 失败 "+num(c.failures||0)+" · 运行 "+num(c.running||0));
+  tile("重复读取 · 同版复用",r.reads?num(r.hits)+" / "+num(r.reads):"未观测","引用替代正文的次数");
+  tile("估算少传字节",r.reads?num(r.omitted-r.reference_bytes):"未观测","正文减引用，不折算扣额");
+  if(d.claimed||d.issues)text(target,"p","未结实验登记 "+num(d.claimed)+" 项 · 待核账本 "+num(d.issues)+" 项。登记不能证明进程仍运行。","wh-tips");
+  const sourceName={none:"未选择 · 仅进度",project:"项目导入账本",receipts:"项目任务回执"};
+  if(Object.hasOwn(sourceName,d.source))text(target,"p","用量来源　"+sourceName[d.source]);
+  const models=text(target,"div",null,"wh-models");
+  for(const m of d.observations){
+    if(!["codex","neon"].includes(m.provider)||!Object.hasOwn(labels,m.kind))throw Error();
+    const box=text(models,"div",null,"wh-model");
+    const head=text(box,"div",null,"wh-flex");
+    text(head,"h3",m.provider==="codex"?"Codex":"Gemini Neon");
+    const groups=Number.isFinite(m.sessions)?" · "+num(m.sessions)+(m.kind==="observed"?" 个会话":" 个分组"):"";
+    text(head,"span",labels[m.kind]+" · "+num(m.samples)+" 条记录"+groups,"wh-tag "+m.kind);
+    text(box,"div",Number.isFinite(m.cache_ratio)?pct(m.cache_ratio*100):"未观测","wh-big");
+    text(box,"p",m.paired_input?"缓存输入占比 · 可配对输入 "+num(m.paired_input)+" Token":"缺少可配对的输入与缓存读数");
+    if(Number.isFinite(m.paired_fresh))text(box,"p","其中未缓存输入 "+num(m.paired_fresh)+" Token · 仅限可配对记录");
+    const fields=text(box,"div",null,"wh-split");
+    for(const [name,key] of [["输入","input"],["缓存输入","cached"],["输出","output"],["其中推理","reasoning"],
+      ["总 Token","total"],["压缩事件","compactions"],["子 Agent","agents"],["疑似冷缓存","cold_hints"]]){
+      const cell=text(fields,"span",null);
+      const suffix=m.coverage&&m.coverage[key]>0&&m.coverage[key]<m.token_samples?"（部分）":"";
+      text(cell,"small",name+suffix);text(cell,"strong",num(m[key]));
+    }
+    if(m.trend.length){
+      graph(box,m.trend);
+    }
+    for(const [key,label] of [["weekly","周额度"],["5h","5 小时"]]){
+      const w=m.account[key];
+      if(!w)continue;
+      text(box,"p",label+(m.provider==="neon"&&w.delta_pp===null?"读数 ":"已用 ")+pct(w.first[1])+" → "+pct(w.last[1])+
+        (w.delta_pp===null?" · 不可比较":" · 变化 "+num(w.delta_pp)+" 个百分点"));
+    }
+    if(Number.isFinite(m.estimated_units))text(box,"p","自定义加权工作量 "+num(m.estimated_units)+" · 权重 "+m.weights.map(num).join(" / "));
+  }
+  if(!d.observations.length)text(models,"p","本快照没有计量读数。真实降幅未知。");
+  if(d.tasks.length){
+    text(target,"h3","任务分工与回执");
+    const table=text(text(target,"div",null,"wh-wide"),"table",null);
+    const row=text(text(table,"thead",null),"tr",null);
+    const columns=["任务","主线程 / 第二席","通道","进度","接续动作","质询","尝试 / 回执","未核实","预检拦截","未决"];
+    for(const col of columns)text(row,"th",col);
+    const body=text(table,"tbody",null);
+    for(const j of d.tasks){
+      const tr=text(body,"tr",null);
+      const cells=[j.task,mode[j.mode]||"未知",j.transport==="replay"?"模拟":"agy",j.busy?"写入中":stage[j.phase]||"未知",
+        actions[j.action]||"未记录",num(j.round),num(j.calls)+" / "+num(j.receipts),num(j.unverified),num(j.blocked),j.unresolved==null?"待核":num(j.unresolved)];
+      cells.forEach((value,i)=>{text(tr,"td",value).dataset.label=columns[i]});
+    }
+  }
+  if(d.advice?.length)text(target,"div",d.advice.map(k=>tips[k]).filter(Boolean).join(" "),"wh-tips");
+  text(target,"p","按来源分别统计。额度是账户窗口读数，不能归因给单个任务。缓存、推理均为子项。未观测字段不补零。实际降幅未知。","wh-fine");
+  get("view").replaceChildren(target);
+  get("status").textContent=source;
+}
+let generation=0;
+function error(){
+  get("view").replaceChildren();
+  get("status").textContent="未读取快照。请选择由本版 panel 命令导出的 JSON 文件。";
+}
+get("file").onchange=async e=>{
+  const file=e.target.files[0],token=++generation;
+  if(!file)return;
+  try{
+    if(file.size>4000000)throw Error();
+    const raw=await file.text();
+    if(token===generation)render(JSON.parse(raw),"当前显示手动导入的本地快照。");
+  }catch{if(token===generation)error()}
+};
+get("demo").onclick=()=>{
+  generation++;
+  const demo=(provider,series)=>({provider,kind:"simulated",samples:series.length,
+    trend:series.map((n,i)=>[1800000000+i*60,n,n*.75,n*.125,n*1.125]),
+    input:series.reduce((a,b)=>a+b),cached:series.reduce((a,b)=>a+b)*.75,output:series.reduce((a,b)=>a+b)*.125,
+    total:series.reduce((a,b)=>a+b)*1.125,paired_fresh:series.reduce((a,b)=>a+b)*.25,cache_ratio:.75,paired_input:series.reduce((a,b)=>a+b),account:{}});
+  render({schema:"wh-observe-1",observations:[demo("codex",[800,680,960,1280,720,960,600,880,800,480]),
+    demo("neon",[560,880,640,800,640,480])],checkpoints:{count:3,open:1,failures:2},reads:{reads:6,hits:2,omitted:900,reference_bytes:270},
+    tasks:[{task:"parcel",mode:"research",phase:"joint_review",round:1,transport:"replay",calls:4,receipts:4,blocked:0}],
+    advice:["review_exceptions"]},"虚构演示 · 数值仅用于展示界面。");
+};
+const initial=document.getElementById("wh-initial");
+if(initial){try{render(JSON.parse(initial.textContent),"本地快照 · 数值按来源显示。")}catch{error()}}
+})();
+</script>
+<!-- windy:end -->
+</body></html>

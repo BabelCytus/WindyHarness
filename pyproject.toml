@@ -1,0 +1,15 @@
+[build-system]
+requires = []
+build-backend = "build_wheel"
+backend-path = ["."]
+
+[project]
+name = "windyharness"
+version = "0.2.1"
+description = "Local research checkpoints, evidence review and usage monitoring"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.scripts]
+windyharness = "windyharness.cli:main"
