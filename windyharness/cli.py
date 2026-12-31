@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import sys
 
-from . import __version__, context, dashboard, duet, jobs, usage
+from . import RELEASE, __version__, context, dashboard, duet, jobs, usage
 from .store import atomic, encode, identifier, load, read, relative, require, store
 
 
@@ -21,7 +21,7 @@ class Replay:
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    p.add_argument("--version", action="version", version=f"WindyHarness {__version__}")
+    p.add_argument("--version", action="version", version=f"WindyHarness {RELEASE} ({__version__})")
     subs = p.add_subparsers(dest="cmd", required=True)
 
     def add(name, *fields, help=None):
@@ -32,10 +32,22 @@ def parser():
 
     from . import watch
     watch.add_parser(subs)
+    from . import board, comparison, memory, permit, reports
+    reports.parser(add)
+    comparison.parser(add)
+    memory.parser(add)
+    board.parser(add)
+    permit.parser(add)
+    sub = add("doctor", help="只读环境与接续检查 / local preflight")
+    sub.add_argument("--deep", action="store_true", help="核对原件内容")
+    sub.add_argument("--json", action="store_true")
+    sub.add_argument("--pstack", type=Path, metavar="DISPATCH")
     sub = add("demo", help="create an offline night garden project / 首次演示")
     sub.add_argument("directory", nargs="?", default="night-garden")
+    sub.add_argument("--duet", action="store_true", help="附加模拟双席审查，使用两份本地回复")
     mode = sub.add_mutually_exclusive_group()
     mode.add_argument("--json", action="store_true", help="emit a machine-readable result")
+    mode.add_argument("--board", action="store_true", help="生成并打开本地虚构练习看板")
     mode.add_argument("--watch", action="store_true", help="open the simulated monitor / 启动模拟面板")
     add("start", "plan", help="create a versioned work split from a JSON plan")
     add("seal", "task", "report", help="freeze the local initial assessment")
@@ -44,7 +56,7 @@ def parser():
     add("audit", "task")
     add("preview", "task").add_argument("--full", action="store_true")
     add("reply", "task", "file", help="import a synthetic response; replay tasks only")
-    sub = add("send", "task", help="pstack bridge only, requires current explicit permission")
+    sub = add("send", "task", help="旧入口保留，外部通道请用 permit send")
     choice = sub.add_mutually_exclusive_group(required=True)
     choice.add_argument("--approve")
     choice.add_argument("--approve-scope")
@@ -119,9 +131,34 @@ def run(argv, client=None):
     def data(name):
         return load(Path(name).absolute())
 
+    if cmd == "report":
+        from . import reports
+        return reports.run(project,args)
+    if cmd == "compare":
+        from . import comparison
+        return comparison.run(args)
+    if cmd in ("memory","impact","handoff"):
+        from . import memory
+        return memory.execute(project,args)
+    if cmd in ("permit","plan"):
+        from . import permit
+        return permit.execute(project, args)
+    if cmd == "board":
+        from . import board
+        return board.run(project, args)
+    if cmd == "note":
+        from . import workspace
+        return workspace.note(project, args.task, data(args.file))
+    if cmd == "doctor":
+        from . import doctor
+        return doctor.run(project, args)
     if cmd == "demo":
         from . import demo
         result = demo.create(project, args.directory)
+        if args.duet:
+            result = demo.replay(project,result)
+            if not args.json:
+                print("双席回放 · 本地查询 1 次，模拟报告 1 份 / Local replay, no outbound requests")
         if args.json:
             return result
         print("WindyHarness · 夜花园 / Night garden")
@@ -131,10 +168,19 @@ def run(argv, client=None):
         print("任务 / Task     ", result["task"])
         print("查看 / Inspect   check.json · panel.json")
         print("模拟用量 / Simulated usage    0 model calls", flush=True)
+        if args.board:
+            from . import board, workspace
+            root = project / args.directory
+            if not args.duet:
+                workspace.note(root, result["task"], demo.NOTE)
+            source = ["--receipts"] if args.duet else ["--samples", str(root/"usage.json")]
+            return board.run(root, parser().parse_args(["board", "--open", "--details",
+                "--task",result["task"],*source]))
         if args.watch:
             from . import watch
             root = project / args.directory
-            monitor = parser().parse_args(["watch", "--samples", str(root / "usage.json")])
+            source = ["--receipts"] if args.duet else ["--samples", str(root/"usage.json")]
+            monitor = parser().parse_args(["watch", *source])
             return watch.run(monitor, root)
         print("打开包内 panel.html，选择演示目录里的 panel.json。")
         print("Open panel.html from the kit and select the demo's panel.json.")
@@ -197,6 +243,9 @@ def run(argv, client=None):
         session = duet.Run(project, folder)
         return {"status":session.status,"brief":session.brief,"audit":session.audit}[cmd]()
     with duet.task(project, args.task) as session:
+        if cmd == "recover":
+            from . import recovery
+            return recovery.recover(session)
         if cmd == "preview":
             return session.preview(args.full)
         if cmd == "reply":
@@ -246,6 +295,6 @@ def entry(argv):
 
 
 def exit_code(result):
-    if isinstance(result, dict) and (result.get("pending_local") or result.get("changed") or result.get("issues")):
+    if isinstance(result, dict) and (result.get("pending_local") or result.get("changed") or result.get("issues") or result.get("state") == "pending"):
         return 3
     return 0

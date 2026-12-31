@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>WindyHarness · 研究工作台</title>
+<style>
+:root{--paper:#f4f6f5;--ink:#142e35;--muted:#526970;--line:#dbe4e3;--sea:#007769;--lime:#bdeecf;--blue:#5f7dbf;--amber:#874712;--nav:#102d34}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(23px,2.1vw,34px);line-height:1.35;letter-spacing:-.6px}h2{font-size:18px;line-height:1.45}h3{font-size:16px}p{margin-top:8px}small,.muted{font-size:13px;color:var(--muted)}b{font-weight:650}
+button,select{background:white;border:1px solid #c7d6d4;color:inherit;padding:8px 12px;font:inherit;border-radius:9px;max-width:100%;cursor:pointer}
+a,button,select{touch-action:manipulation}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #efaa50;outline-offset:3px}
+a{color:var(--sea);text-decoration:none}main a:hover{text-decoration:underline}button:hover,select:hover{border-color:var(--sea)}
+aside{width:224px;position:fixed;inset:0 auto 0 0;background:var(--nav);color:#f2fcf9;padding:33px 21px 22px;display:flex;flex-direction:column;overflow:auto}
+.brand,.horizontal,.line,.badge,nav a{display:flex;align-items:center;gap:10px}.brand{font-size:18px;letter-spacing:-.5px;font-weight:680}
+.brand svg{width:30px;height:30px}.brand path,nav svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.brand path{stroke:#8fdfc3}aside small{color:#a9c3c3}aside .edition{margin:3px 0 40px 40px;color:#91b9b7;font:12px ui-monospace,monospace}
+nav{display:grid;gap:6px}nav a{padding:12px 14px;gap:13px;border-radius:10px;color:#c9ddde;font-size:15px}nav svg{height:20px;width:20px}nav a:hover{background:#22454b}nav a[aria-current]{background:#275c5a;color:#e4fff2;font-weight:650}
+aside footer{margin-top:auto;padding:20px 9px 0;border-top:1px solid #315159}aside footer b{font-size:14px;color:#a5e6cd}
+main{margin-left:224px;padding:30px clamp(22px,3.6vw,66px) 48px;overflow-wrap:anywhere}
+.wrap{max-width:1350px;margin:auto}.line{justify-content:space-between;flex-wrap:wrap}.horizontal{flex-wrap:wrap}.line>*,.grid>*,.split>*{min-width:0}
+header{padding-bottom:21px}header .micro{margin-bottom:3px}.micro{font-size:11px;font-weight:680;letter-spacing:1.8px;color:var(--sea);text-transform:uppercase}
+.badge{display:inline-flex;gap:6px;border-radius:20px;background:#e0f4ea;color:#086858;font-size:12px;font-weight:600;padding:4px 10px;vertical-align:middle}
+.badge.neutral{background:#e9eff3;color:#41596c}.badge.warm{background:#fff0de;color:var(--amber)}.dot{width:7px;height:7px;border-radius:100%;background:currentColor;display:inline-block}
+.notice{border-radius:10px;padding:12px 16px;background:#fff1dd;color:#774111;margin-bottom:15px}
+section,article,.hero{background:white;border:1px solid var(--line);border-radius:17px;padding:21px 23px;margin-bottom:18px;box-shadow:0 2px 3px #143d4403}section>:last-child{margin-bottom:0}
+.grid,.split{display:grid;gap:16px;margin-bottom:18px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr)}.equal{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid>*,.split>*{margin:0}.metric{padding:17px 19px}.metric strong{display:block;font-size:clamp(25px,2.4vw,36px);font-weight:620;letter-spacing:-1px;line-height:1.45;margin:4px 0 3px}
+.metric .unit{font-size:17px;color:var(--muted);letter-spacing:0}.metric em{font-style:normal;font-weight:650;font-size:14px}
+.hero{background:#124741;color:white;position:relative;overflow:hidden;border:none;padding:25px 28px}
+.hero .micro,.hero small{color:#b0e0d4}.hero h2{font-size:clamp(21px,2.15vw,30px);margin:10px 0 4px;font-weight:600}.hero p{color:#e2f3ee;max-width:720px}
+.hero .wave{pointer-events:none;position:absolute;right:-30px;top:-52px;opacity:.28;width:47%;height:260px}.hero>div{position:relative}
+.hero .strips{display:flex;flex-wrap:wrap;gap:10px 32px;margin-top:20px}.strips b{margin-left:11px}.action{padding:12px 15px;border-radius:10px;background:#edf7f2;color:#175449;margin:14px 0;font-size:14px}
+.flow{padding-top:22px;display:flex;justify-content:space-between;gap:4px}.step{flex:1;position:relative;text-align:center;font-size:13px;color:var(--muted)}
+.step i{position:relative;z-index:2;width:26px;height:26px;background:#f0f3f4;border:1px solid var(--line);display:block;margin:auto auto 8px;border-radius:50%;font:600 13px/24px system-ui}
+.step:not(:last-child):before{content:"";background:#dee8e6;height:2px;position:absolute;left:50%;right:-50%;top:12px}
+.step.done:before{background:#80c8b4}.step.done i{color:white;background:var(--sea);border-color:var(--sea)}.step.now i{color:#085749;border-color:#4c9883;background:#c2eddc;box-shadow:0 0 0 4px #ebf9f1}.step.now{font-weight:650;color:var(--sea)}
+.row{padding:13px 0;border-bottom:1px solid #e5ebea}.row:last-child{border:0;padding-bottom:0}.row b{font-weight:610}
+.key,code{font:13px/1.55 ui-monospace,Consolas,monospace;color:#425c63}.key{letter-spacing:.25px}code{display:inline-block;background:#f2f5f5;padding:4px 8px;border-radius:6px;max-width:100%}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 26px;margin:17px 0}.keys b{display:block;font-size:19px}
+.chart{margin:15px 0 12px}.chart svg{display:block;width:100%;height:128px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(#e5eceb 0 1px,transparent 1px 25%)}
+.legend{font-size:12px;color:var(--muted);display:flex;gap:20px;flex-wrap:wrap}.legend i{display:inline-block;background:var(--sea);border-radius:3px;width:10px;height:10px;margin-right:5px}
+.meter{height:8px;background:#e6eeef;border-radius:5px;overflow:hidden;margin:7px 0 18px}.meter i{display:block;background:#078575;height:100%;border-radius:5px}
+button{font-size:13px;padding:6px 10px}.empty{padding:22px 0 7px}.empty h3{margin-bottom:6px}.end{border-top:1px solid var(--line);padding:18px 0 0;color:var(--muted);font-size:13px}
+#filter{font-size:13px}details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;color:var(--sea)}
+@media(max-width:1070px){aside{width:188px;padding:25px 13px}.brand{font-size:16px}.brand svg{width:26px}main{margin-left:188px;padding:24px}.grid,.split{gap:12px}.metric{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split:not(.equal){grid-template-columns:100%}}
+@media(max-width:760px){aside{position:static;width:100%;padding:15px 16px 10px;overflow:visible}.brand{font-size:17px}aside .edition{margin:-22px 0 13px auto}aside footer{display:none}nav{grid-template-columns:repeat(3,1fr);gap:3px}nav a{font-size:13px;padding:8px 5px;justify-content:center;gap:6px}nav svg{width:16px;height:16px}main{margin:0;padding:18px 14px}header{padding-bottom:15px}
+header .micro{display:none}.hero,section,article{padding:17px}.hero .wave{width:87%}.split.equal{grid-template-columns:100%}.step{font-size:12px}.flow{gap:1px}.keys{gap:10px}.grid,.split,section,article,.hero{margin-bottom:12px}.grid>*,.split>*{margin:0}.metric{padding:12px}.metric strong{font-size:23px}.metric small{font-size:12px}.metric em{font-size:13px}.hero .strips{gap:10px 19px}}
+@media(max-width:365px){nav svg{display:none}.step{font-size:11px}.grid{gap:6px}.hero,section{padding:14px}}
+@media print{aside,button,select{display:none}main{margin:0;padding:0}section,article,.hero{break-inside:avoid}.hero{background:white;border:1px solid #ccc}.hero,.hero p,.hero .micro,.hero small{color:black}.hero .wave{display:none}}
+</style></head>
+<body><aside><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13h17c10 0 9-12 1-9-2 1-2 2-2 3M1 18h24c7 0 6 9 0 8-2 0-3-1-3-3M5 23h7c7 0 5 8 0 6"/></svg>WindyHarness</div>
+<div id="edition" class="edition"></div><nav aria-label="工作台"></nav><footer><b>仅在本机 · 只读</b><br><small>页面不联网，不调用模型。<br>停止刷新后保留最后一帧。</small></footer></aside>
+<main><div class="wrap"><header class="line"><div><div class="micro">Research workspace</div><h1></h1></div><div class="horizontal"><span id="status" class="badge"></span><small id="time"></small><select id="filter" aria-label="选择任务"></select></div></header><div id="alerts"></div><div id="content"></div>
+<div class="line end"><span>个人工作区 · 页面仅含本机快照，分享前请核对内容。</span><span id="footer"></span></div></div></main>
+<script type="application/json" id="snapshot"><!--SNAPSHOT--></script>
+<script>
+'use strict';
+const el=s=>document.querySelector(s),d=JSON.parse(el('#snapshot').textContent);
+const pages=[
+ ['home','项目总览','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+ ['tasks','任务进度','M5 5h14v16H5zM9 3h6v4H9zM8 14l3 3 5-6'],
+ ['team','模型协作','M3 11h8V4H3zM13 20h8v-7h-8zM7 14v3h3M17 10V7h-3'],
+ ['usage','用量趋势','M3 3v18h18M7 16v-5m5 5V6m5 10v-8'],
+ ['memory','记忆与证据','M3 5l9-3 9 3-9 4zM3 11l9 4 9-4M3 17l9 4 9-4'],
+ ['access','授权管理','M12 2l8 3v7q-1 7-8 10-7-3-8-10V5zM8 11l3 3 5-5']
+];
+const esc=s=>String(s??'未知').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const num=x=>x==null?'未知':x.toLocaleString('en-US'), pct=x=>x==null?'未知':Number((100*x).toFixed(2))+'%';
+const tag=(s,c='')=>'<span class="badge '+c+'">'+esc(s)+'</span>';
+const line=(a,b,c='row')=>'<div class="line '+c+'">'+a+b+'</div>';
+const pair=(s,n)=>line('<span class="muted">'+esc(s)+'</span>','<b>'+esc(n)+'</b>');
+const section=(title,body,end='')=>'<section>'+line('<h2>'+esc(title)+'</h2>',end,'')+body+'</section>';
+const metric=(label,n,detail)=>'<article class="metric"><em>'+esc(label)+'</em><strong>'+esc(n)+'</strong><small>'+esc(detail)+'</small></article>';
+const grid=items=>'<div class="grid">'+items.join('')+'</div>';
+const split=(a,b,c='')=>'<div class="split '+c+'">'+a+b+'</div>';
+const health={current:'引用字节一致',active:'进行中',busy:'写入中',version:'版本不符',unresolved:'保留未决',stale:'原件变化',upstream:'上游需要复核',missing:'缺少记录',unknown:'未核验',cycle:'依赖成环',conflict:'存在分歧'};
+const modes={solo:'Codex 单席',blind:'理论盲审',engineering:'工程审查',research:'独立研究'};
+const nameOf=t=>t.note?.title||modes[t.mode]+' · '+t.id.slice(0,8);
+const target=(tab,id,total=chartMode==='total')=>tab+'/'+(id||'')+(total?'/total':'');
+const go=(url,label)=>'<a href="#'+target(url,focus.id)+'">'+label+' →</a>';
+const noUsage='<div class="empty"><h3>用量未知</h3><p class="muted">仅当你明确指定来源后才显示用量。用 --samples 查看样本，或同时指定 --task 与 --codex 读取一次会话的任务窗口。</p></div>';
+let focus,groups,view,chartMode='split';
+el('#edition').textContent='v'+d.release;
+el('#filter').innerHTML=d.tasks.map(t=>'<option value="'+t.id+'">'+esc(nameOf(t))+'</option>').join('');
+el('#filter').hidden=d.tasks.length<2;
+el('#filter').onchange=e=>location.hash=target(view,e.target.value);
+const date=new Date(d.updated);el('#time').textContent=date.toLocaleString('zh-CN',{hour12:false});
+function wave(){
+ let s=''; for(let i=0;i<16;i++)s+='<path d="M0 '+(150+i*7)+' C110 '+(250+i*8)+' 240 '+(20-i*3)+' 360 '+(102+i*6)+' S540 '+(102+i*9)+' 600 30"/>';
+ return '<svg class="wave" viewBox="0 0 560 280" preserveAspectRatio="none" aria-hidden="true" stroke="#89e9bd" fill="none">'+s+'</svg>'
+}
+function hero(t){
+ const note=t.note, bits=Object.entries(note?.milestones||{});
+ return '<div class="hero">'+wave()+'<div><span class="micro">当前任务　 /　 '+t.id+'</span><h2>'+esc(nameOf(t))+'</h2><p>'+esc(note?.finding||t.state+' · '+t.action)+'</p>'+
+ '<div class="strips">'+(bits.length?bits:[['协作方式',modes[t.mode]],['最近进度',t.state],['下一步',t.action]]).map(([k,v])=>'<span><small>'+esc(k)+'</small><b>'+esc(v)+'</b></span>').join('')+'</div></div></div>'
+}
+function journey(t){
+ const multi=t.mode!=='solo';
+ const steps=multi?['建题','封存','调查','交换','复核','裁定']:['建题','封存','本地复核','裁定'];
+ const done=multi?[true,t.sealed,!!t.reports,t.exchanged,t.checked,t.closed]:[true,t.sealed,t.checked,t.closed];
+ const now=t.closed?-1:done.indexOf(false);
+ const banner=t.health&&!['current','busy','active'].includes(t.health)?'<div class="notice">证据需复核 · '+esc(health[t.health])+'</div>':'';
+ return section('任务进度',banner+'<div class="flow">'+steps.map((s,i)=>'<div class="step '+(done[i]?'done':i===now?'now':'')+'"><i>'+(done[i]?'✓':t.closed?'–':i+1)+'</i>'+s+'</div>').join('')+'</div>'+
+ '<div class="action"><b>下一步　</b>'+esc(t.priority?t.action:t.note?.next||t.action)+'</div><small>最近记录　'+esc(t.last.replace('T',' '))+'　·　'+(t.health==='current'?'原件核验一致':t.health?'见证据页':'尚未深查原件')+'</small>',tag(t.pending?t.state+' · 有未决项':t.state,t.busy||t.pending?'warm':''))
+}
+function team(t){
+ const second=t.seat==='solo'?'未启用':t.seat==='replay'?'本地回放':'Neon High';
+ return section('协作分工',pair('主线程','Codex · 实现与复核')+(t.route?pair('分工方案',t.route):'')+pair('独立席位',second)+
+ pair('尝试 / 回执 / 报告',[t.calls,t.receipts,t.reports].join(' / '))+
+ (t.seat==='solo'?'<p class="muted">此任务仅使用主线程。</p>':pair('质询次数 / 剩余请求',t.questions+' / '+t.remaining)),go('team','明细'))
+}
+function usageTag(m){return tag(({observed:'实录',estimated:'估计',simulated:'模拟'})[m.kind]+' · '+m.source,m.kind==='observed'?'':'warm')}
+function chart(m){
+ const points=m.trend.filter(r=>chartMode==='split'?r[1]!=null&&r[2]!=null:r[4]!=null);
+ if(!points.length)return '<p class="muted">没有可配对的趋势数据，可切换指标。</p>';
+ const bars=points.map(r=>chartMode==='split'?[r[1]-r[2],r[2]]:[r[4],0]);
+ const max=Math.max(1,...bars.map(x=>x[0]+x[1])), width=560/bars.length, bar=Math.min(60,width*.68);
+ const svg=bars.map(([a,b],i)=>{
+  const x=i*width+(width-bar)/2;let y=125;const rect=(val,col)=>{let h=val*118/max;y-=h;return '<rect x="'+x+'" y="'+y+'" width="'+bar+'" height="'+h+'" rx="2" fill="'+col+'"/>'};
+  return '<g><title>'+esc('#'+(i+1)+' · '+num(a)+(chartMode==='split'?' + '+num(b):''))+'</title>'+rect(a,'#087f70')+rect(b,'#85cbbb')+'</g>'
+ }).join('');
+ return '<figure class="chart"><svg viewBox="0 0 560 125" preserveAspectRatio="none" role="img" aria-label="最近 '+bars.length+' 组读数，最高 '+max+' Token">'+svg+'</svg></figure><div class="legend"><span><i></i>'+(chartMode==='split'?'未缓存输入</span><span><i style="background:#85cbbb"></i>缓存输入':'总 Token')+'</span><span>近 '+bars.length+' 组 · 峰值 '+num(max)+'</span></div>'
+}
+function useCard(m,mini){
+ const q=m.account, cell=(s,x)=>'<div><small>'+s+'</small><b>'+esc(x)+'</b></div>';
+ const count=k=>num(m[k])+(m.coverage[k]&&m.coverage[k]<m.token_samples?' ('+m.coverage[k]+'/'+m.token_samples+')':'');
+ const nums=cell('总 Token',count('total'))+cell('缓存输入占比',pct(m.cache_ratio))+
+ (mini?'':cell('输入',count('input'))+cell('输出',count('output'))+cell('已缓存输入',count('cached'))+cell('推理 · 已计入输出',count('reasoning'))+cell('未缓存输入 · 配对',num(m.paired_fresh))+cell('有效配对',m.paired_steps+'/'+m.token_samples));
+ function quota(k,label){
+  if(!q[k])return pair(label,'未知');
+  const used=q[k].last[1],delta=q[k].delta_pp;
+  return line('<small>'+label+'</small>','<b>'+Number(used.toFixed(2))+'%　'+(delta==null?'变化未知':'+'+Number(delta.toFixed(2))+' 个百分点')+'</b>','')+'<div class="meter"><i style="width:'+used+'%"></i></div>'
+ }
+ return section(m.provider==='codex'?'Codex 用量':'Neon 用量','<div class="keys">'+nums+'</div>'+
+ line('<small>'+(m.scope?'任务窗口 / 回执':'当前来源合计 · 未按任务拆分')+'</small>','<button class="toggle">'+(chartMode==='split'?'查看总量':'查看缓存构成')+'</button>','')+chart(m)+
+ (mini?'':'<br>'+quota('5h','5 小时已用')+quota('weekly','周额度已用')+'<p class="muted">额度按账户观察。会话累计值按事件终点差分，可能包含同一时段的其他工作，不能据此计算单题账单或真实节省。</p>'),usageTag(m))
+}
+function tasks(){
+ return section('全部任务',d.tasks.map(t=>line('<div><a href="#'+target('home',t.id)+'">'+esc(nameOf(t))+'</a><br><small>'+t.id+' · 检查点 '+t.checkpoints+' 版</small></div>',tag(health[t.health]||t.state,t.priority?'warm':'')+'<b>'+esc(t.action)+'</b>')).join(''))+
+ section('计算登记 · 全项目',d.jobs.map(j=>pair(j.id,({claimed:'待交回',recorded:'已记录',failed:'失败',stale:'输入或输出有变'})[j.state]||'待核对')).join('')||'<p>尚无登记</p>','<small>登记状态不代表进程仍在运行</small>')
+}
+function memory(t){
+ return grid([metric('本题检查点',t.checkpoints,'保留历史版本'),metric('失败例',t.failures,'最新检查点'),metric('待答',t.open,'最新检查点'),metric('裁定未决',num(t.pending),'结题时记录')])+
+ section('证据核验',pair('当前状态',health[t.health]||'尚未核验')+(d.deep?pair('直接依赖',(t.parents||[]).join('、')||'无已登记依赖')+
+ pair('变化的原件',num(t.changes))+pair('受阻的上游',t.blocked.join('、')||'无')+pair('冲突任务',t.conflicts.join('、')||'无'):pair('核验范围','仅查看记录，用 board --deep 核对原件'))+
+ '<p class="muted">在项目内运行 <code>doctor --deep</code> 核对原件，使用 <code>handoff '+t.id+'</code> 取得接续摘要。完成裁定后，原始证据仍可能变化。</p>')+
+ section('检查点历史 · 最近八版',t.history.map((at,i)=>pair('版本 '+(t.checkpoints-t.history.length+i+1),at.replace('T',' '))).join('')||'<p>还没有保存检查点。</p>')+
+ section('读取效率 · 全项目',pair('已读 / 复用',num(d.reads.reads)+' / '+num(d.reads.hits))+pair('省略的原文',num(d.reads.omitted)+' 字节')+pair('引用开销',num(d.reads.reference_bytes)+' 字节')+'<small>本地文本字节不能换算为订阅费用。</small>')
+}
+function access(t){
+ const p=d.access||{},grant=(p.grants||[]).find(g=>g.task===t.id);
+ const states={enabled:'可用',paused:'已暂停',revoked:'已撤销',expired:'已到期',check:'需复核',spent:'需重新核准'};
+ return section('本地权限与预算',pair('项目状态',p.label||'默认仅本机')+pair('当前任务',t.seat==='solo'?'未启用第二席':t.seat==='replay'?'模拟 · 无真实外发':t.id)+
+ pair('本题许可',grant?(states[grant.state]||'待核对'):'未登记')+
+ (grant?pair('未使用次数 / 截止时间',grant.remaining+' / '+grant.expires.replace('T',' ')):'')+
+ pair('项目近 24 小时尝试 / 工具上限',num(p.used)+' / '+num(p.day_limit))+pair('数据源',d.sources.join('、')||'仅本机进度')+
+ '<p class="muted">工作台没有发送权限。需要外部复核时，请在受信主机核对材料和本次授权。暂停只阻止新的请求。</p>')+
+ section('操作说明','<p>查看本地状态 <code>permit status</code></p><p>暂停新请求 <code>permit pause</code></p><p>撤销当前许可 <code>permit revoke</code></p><p>检查程序和账本 <code>doctor --deep</code></p><p>结束前台刷新 <code>board --stop</code></p>')
+}
+function draw(){
+ const [key,ref,display]=location.hash.slice(1).split('/');
+ chartMode=display==='total'?'total':'split';
+ const tab=pages.find(p=>p[0]===key)||pages[0];view=tab[0];
+ focus=d.tasks.find(t=>t.id===ref)||d.tasks.find(t=>t.id===d.focus)||d.tasks[0];
+ el('h1').textContent=tab[1];
+ el('nav').innerHTML=pages.map(([id,label,path])=>'<a href="#'+target(id,focus?.id)+'" '+(id===view?'aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'+label+'</a>').join('');
+ const out=el('#content');
+ const t=focus;
+ groups=d.metrics.filter(m=>!m.scope||m.scope===t?.id);
+ const usage=()=>groups.length?groups.map(m=>useCard(m,false)).join(''):section('用量来源',noUsage);
+ if(!t){
+  const intro=section('从第一项任务开始','<p>当前项目还没有任务。用 <code>demo --board</code> 打开离线练习，或在 Codex 选择 windy-research，告诉它你要核验的问题。</p>');
+  out.innerHTML=view==='usage'?usage():intro+(view==='home'&&groups.length?usage():'');
+  return
+ }
+ el('#filter').value=t.id;
+ const n=d.tasks.filter(x=>x.closed).length;
+ const top=grid([metric('已结任务',n+' / '+d.tasks.length,'全项目 · 含保留未决项'),metric('检查点',t.checkpoints,'当前任务 · 历史版本'),metric('失败例',t.failures,'最新检查点'),metric('待答问题',t.open,'当前任务 · 最新记录')]);
+ const attempts=()=>section('逐次回执',t.attempts.map((a,i)=>line('<div><b>'+String(i+1).padStart(2,'0')+'　'+esc(a.state)+'</b><br><small>'+esc(a.at)+'</small></div>','<span>'+num(a.tokens)+' Token</span>')).join('')||'<p class="muted">当前没有调用记录。</p>','<small>预检和调查不计入报告数量</small>');
+ const overview=()=>hero(t)+top+split(journey(t),team(t))+split(groups.length?useCard(groups[0],true):section('用量来源',noUsage),section('接续与核对',pair('证据检查',health[t.health]||'手动核验')+pair('裁定未决',num(t.pending))+pair('用量来源',d.sources.join(' / ')||'未选择')+'<p>'+go('memory','查看历史与证据')+'</p><p>'+go('usage','全部用量与额度')+'</p>'));
+ out.innerHTML=({home:overview,tasks,team:()=>split(team(t),journey(t),'equal')+attempts(),usage,memory:()=>memory(t),access:()=>access(t)})[view]();
+}
+el('#content').onclick=e=>{
+ if(e.target.closest('button.toggle'))location.hash=target(view,focus?.id,chartMode!=='total')
+};
+function statusBar(){
+ const aged=d.interval&&Date.now()-d.updated>Math.max(15000,d.interval*3),bad=d.error||aged;
+ el('#status').className='badge '+(bad?'warm':d.interval?'':'neutral');
+ el('#status').textContent=bad?'已停止更新':d.interval?'每 '+d.interval/1000+' 秒刷新':'离线快照';
+ const review=d.review;
+ const notices=[bad?'更新已停止，当前为最后一次可读取的记录。':'',
+   d.unreadable?'部分账本无法读取，数据可能不完整。请运行 doctor。':'',
+   review&&(review.tasks||review.jobs)?'全项目需复核 '+review.tasks+' 个任务或检查点、'+review.jobs+' 个计算登记。请查看任务进度，使用 impact 核对原件。':'',
+   d.details?'已开启本地明细 · 请勿直接转发本页。':''];
+ el('#alerts').innerHTML=notices.filter(Boolean).map(s=>'<div class="notice">'+esc(s)+'</div>').join('');
+ el('#footer').textContent=d.interval?'按 Ctrl+C 停止前台刷新':'不自动读取新内容';
+ if(d.interval&&!bad)setTimeout(()=>location.reload(),d.interval+150);
+}
+window.addEventListener('hashchange',draw);draw();statusBar();
+</script></body></html>

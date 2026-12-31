@@ -42,6 +42,13 @@ jobs:
           $wh = ".agents/skills/windy-research/bin/current.pyz"
           $frame = python -IB $wh watch --samples usage.json --once
           if ($LASTEXITCODE -or -not ($frame -match '350')) { throw "Expected simulated usage" }
+          python -IB $wh doctor --deep
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -IB $wh board --samples usage.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (-not (Test-Path "private/pstack/windy-v1/workbench/index.html")) { throw "Missing board" }
+          python -IB $wh report --day today --format html --out garden.html
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -IB $wh panel --out progress.json
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if ((Get-Content progress.json -Raw -Encoding UTF8 | ConvertFrom-Json).source -ne 'none') {
@@ -61,6 +68,11 @@ jobs:
           cd "$HOME/WH-Lab"
           wh=".agents/skills/windy-research/bin/current.pyz"
           python3 -IB "$wh" watch --samples usage.json --once | grep 350
+          python3 -IB "$wh" doctor --deep
+          python3 -IB "$wh" board --samples usage.json
+          test -f private/pstack/windy-v1/workbench/index.html
+          python3 -IB "$wh" report --day today --format html --out garden.html
+          test -f private/pstack/windy-v1/reports/garden.html
           python3 -IB "$wh" panel --out progress.json
           grep '"source":"none"' progress.json
           cd "$GITHUB_WORKSPACE"

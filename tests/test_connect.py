@@ -39,11 +39,36 @@ class ProjectSkill(unittest.TestCase):
     def read(self, *args, code=0):
         return json.loads(self.command(*args, code=code))
 
+    def test_status_distinguishes_clean_removal_from_damage(self):
+        from windyharness import doctor
+        self.project.mkdir()
+        self.assertIn("not installed", self.manage("status"))
+        self.assertFalse(self.skill.exists())
+        self.manage("install")
+        doc = self.skill/"SKILL.md"
+        before = doc.read_bytes()
+        doc.unlink()
+        self.manage("status",code=1)
+        self.assertEqual(doctor.inspect_skill(self.skill),"damaged")
+        doc.write_bytes(before)
+        self.manage("uninstall")
+        self.assertIn("not installed", self.manage("status"))
+        self.assertEqual(doctor.inspect_skill(self.skill),"absent")
+        for name in ("skill.sha256", "skill-021.md", connect.CHANGE):
+            marker = self.app.parent/name
+            marker.write_bytes(b"keep")
+            self.manage("status",code=1)
+            self.assertNotEqual(doctor.inspect_skill(self.skill),"absent")
+            self.assertEqual(marker.read_bytes(),b"keep")
+            marker.unlink()
+        self.manage("install")
+        self.assertIn("ready", self.manage("status"))
+
     def test_two_sessions(self):
         self.assertIn("ready", self.manage("demo"))
         self.assertIn("name: windy-research", (self.skill / "SKILL.md").read_text(encoding="utf-8"))
         self.assertIn("rollback unavailable", self.manage("status"))
-        self.assertIn("0.2.1", self.command("--version"))
+        self.assertIn("0.3.0-beta.2", self.command("--version"))
         self.assertEqual(self.read("overview")["tasks"], [])
         self.assertIn("模拟", self.command("watch", "--samples", "usage.json", "--once"))
         self.assertFalse((self.project / "private").exists())
@@ -112,6 +137,54 @@ class ProjectSkill(unittest.TestCase):
         self.assertIn("WindyHarness", self.command("--version"))
         self.manage("uninstall")
         self.assertEqual(other.read_bytes(), b"preserve")
+
+    def test_interrupted_skill_update_does_not_rollback_twice(self):
+        self.project.mkdir()
+        for value in (b"first",b"second"):
+            with patch.object(connect.install,"package",return_value=value):
+                connect.connect("install",self.project)
+        save = connect.atomic
+        def fail_stamp(path,*args,**kwargs):
+            if path.name == "skill.sha256":
+                raise OSError("test stop after switching runner")
+            return save(path,*args,**kwargs)
+        with patch.object(connect,"atomic",fail_stamp), self.assertRaises(OSError):
+            connect.connect("rollback",self.project)
+        self.assertEqual(self.app.read_bytes(),b"first")
+        with self.assertRaises(ValueError):
+            connect.connect("status",self.project)
+        with self.assertRaises(ValueError):
+            connect.connect("uninstall",self.project)
+        self.assertIn("recovered",connect.connect("rollback",self.project))
+        self.assertEqual(self.app.read_bytes(),b"first")
+        self.assertIn("ready",connect.connect("status",self.project))
+        connect.connect("rollback",self.project)
+        self.assertEqual(self.app.read_bytes(),b"second")
+
+    def test_skill_marker_before_stable_state(self):
+        self.project.mkdir()
+        save = connect.atomic
+        def interrupt(path,*args,**kwargs):
+            save(path,*args,**kwargs)
+            if path.name == connect.CHANGE:
+                raise OSError("stopped before binary commit")
+        for action in ("install","uninstall"):
+            with patch.object(connect,"atomic",interrupt), self.assertRaises(OSError):
+                connect.connect(action,self.project)
+            from windyharness import doctor
+            self.assertEqual(doctor.inspect_skill(self.skill),"interrupted")
+            connect.connect(action,self.project)
+            self.assertFalse((self.app.parent/connect.CHANGE).exists())
+            self.assertEqual(self.app.exists(),action=="install")
+            self.assertEqual((self.skill/"SKILL.md").exists(),action=="install")
+
+    def test_do_not_overwrite_foreign_skill_stamp(self):
+        self.manage("demo")
+        stamp = self.app.parent/"skill.sha256"
+        stamp.write_bytes(b"manual")
+        for action in ("status","install","uninstall"):
+            self.assertRaises(ValueError,connect.connect,action,self.project)
+        self.assertEqual(stamp.read_bytes(),b"manual")
 
     def test_no_foreign_overwrite(self):
         self.skill.mkdir(parents=True)

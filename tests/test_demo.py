@@ -21,7 +21,7 @@ class Garden(unittest.TestCase):
         return proc.stdout
 
     def test_first_run_and_resume(self):
-        self.assertIn("0.2.1", self.cli("--version"))
+        self.assertIn("0.3.0-beta.2", self.cli("--version"))
         result = json.loads(self.cli("demo", "夜花园 一", "--json"))
         root = self.root / result["folder"]
         self.assertEqual((result["phase"], result["calls"]), ("closed", 0))
@@ -46,6 +46,17 @@ class Garden(unittest.TestCase):
         self.assertEqual(check.read_bytes(), b"changed")
         self.assertEqual(json.loads(self.cli("audit", key, cwd=root, code=3))["changed"], ["check.json"])
         self.assertEqual(json.loads(self.cli("recall", cwd=root))["items"][0]["stale"], ["check.json"])
+
+    def test_duet_is_a_replay(self):
+        output = json.loads(self.cli("demo","two","--duet","--json"))
+        self.assertEqual((output["replay_calls"], output["model_calls"]),(2,0))
+        root = self.root/"two"
+        status = json.loads(self.cli("board","--receipts","--json",cwd=root))
+        self.assertEqual(status["metrics"][0]["kind"],"simulated")
+        self.assertEqual(status["access"]["used"],0)
+        review, = [t for t in status["tasks"] if t["route"] == "engineering"]
+        self.assertEqual((review["receipts"],review["reports"],review["seat"]),(2,1,"replay"))
+        self.assertEqual(json.loads(self.cli("audit",output["task"],cwd=root))["changed"],[])
 
     def test_local_directory_only(self):
         for name in ("..", "a/b", "C:bad", str(self.root / "new")):

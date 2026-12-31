@@ -39,7 +39,7 @@ class Distribution(unittest.TestCase):
                 self.assertEqual(sha256(archive.read(prefix + name)).hexdigest(), checksum)
             with ZipFile(BytesIO(archive.read(wheel))) as package:
                 sources = {p for p in approved if p.startswith("windyharness/")}
-                self.assertCountEqual([p for p in package.namelist() if p.endswith(".py")], sources)
+                self.assertCountEqual([p for p in package.namelist() if p.startswith("windyharness/")], sources)
                 for name in sources:
                     self.assertEqual(package.read(name), approved[name])
                 for name in package.namelist():

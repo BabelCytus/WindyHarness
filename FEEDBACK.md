@@ -1,4 +1,4 @@
-# 试用反馈 / Trial feedback
+# 0.3.0-beta.2 本地试用反馈 / Trial feedback
 
 可在 [GitHub Issues](https://github.com/BabelCytus/WindyHarness/issues) 公开提交已脱敏的复现步骤。公开内容人人可见。Only post redacted steps. Issues are public.
 
@@ -15,6 +15,6 @@ Reproduce with the fictional garden only. Send the filled-in lines manually to t
 - 退出码、已脱敏错误 / Exit code and redacted error
 - 重现次数 / Attempts and failures
 
-请删去用户名、绝对路径、会话或任务编号、账户信息、密钥、真实用量和数据。不要附日志、账本、截图或整个工作目录。无法脱敏时只说哪一步中断。
+请删去用户名、绝对路径、会话或任务编号、账户信息、密钥、真实用量和数据。不要附授权票、HTML、报告、日志、账本、截图或整个工作目录。无法脱敏时只说哪一步中断。
 
 Remove names, absolute paths, IDs, accounts, secrets, real counters and data. Omit logs, ledgers, screenshots and project folders. If redaction is difficult, just name the step that stopped.

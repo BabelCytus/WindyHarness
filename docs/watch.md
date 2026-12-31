@@ -37,3 +37,13 @@ Select a single usage source. Choose `--samples` for [JSON step records](../PROT
 Observed, estimated and simulated counts follow their source labels. Inputs include cached tokens and outputs include reasoning. Cache share uses matched inputs only. A missing counter is unknown. Partial totals show coverage. Quota figures show the latest account readings. Changes require comparable observations in the same session and reset window. Attribution, savings and billing remain unknown.
 
 Exit codes are 0 for success or Ctrl+C, 2 for invalid usage input or counter reversal and 3 for journal issues in a single snapshot. Continuous mode retries journal checks. Separate reset segments before retrying a rejected log.
+
+## 网页工作台和日报 · 0.3
+
+终端 `watch` 有自己的首读基线。网页 `board --watch --open` 在本机写一份 HTML，每 4 秒更新，按 Ctrl+C 或运行 `board --stop` 停止。文件路径在终端显示。停止后保留最后一帧。只想看一次，可运行 `board --open`。默认不读取账号日志，页面没有发请求或批准的按钮。
+
+- 用 `board --task 编号 --codex FILE --receipts` 可以同时查看选定会话的窗口读数和本题回执，两组分别显示。切换到其他任务时不会沿用原任务的会话增量。`--samples`、`--project-usage` 各自独占来源，只显示来源合计。
+- 任务窗口从建立任务之后开始，包含裁定时刻。累计计数按事件终点差分，建题时或此前需要有基线。额度重置和 Token 计数器回退要分开处理。并行工作可能落在同一会话窗口内，不能当作精确的单题消耗。
+- `report --day today` 把来源限制到本地当天开始至次日开始之前。查询过去的日期时，当前证据核对和历史活动会分开列示。`--details` 会包含原件名称和本地文字，请单独保管。
+
+The live board refreshes a local HTML file every four seconds. Use Ctrl+C or `board --stop`. No service or browser-based approval is involved. `--task ID --codex FILE` selects a single session window, excluding creation and including the decision endpoint. This requires a per-field baseline at or before task creation. Task receipts can be selected alongside this source. Samples and imports are separate source-wide totals. A report can intersect the window with a local day. A session may include unrelated work. Keep details, paths and local reports private.

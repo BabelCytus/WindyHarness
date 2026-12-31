@@ -1,6 +1,6 @@
-# 第一个 Codex 项目
+# 第一个 Codex 项目 · 0.3.0-beta.2
 
-[中文 PDF 教程](https://github.com/BabelCytus/WindyHarness/releases/download/v0.2.1/WindyHarness-0.2.1-zh-CN.pdf) · [下载完整 ZIP](https://github.com/BabelCytus/WindyHarness/releases/download/v0.2.1/WindyHarness-0.2.1.zip) · [命令行说明](../README.zh-CN.md)
+[首跑页](../00-START.html) · [工作台实操](workbench.zh-CN.md) · [命令行说明](../README.zh-CN.md)
 
 **准备**　用自己的本地文件夹，安装 Python 3.11 或更高版本。完整解压，在能看到 `connect.py` 的文件夹里打开终端。点菜单里的“在终端中打开”，或在终端输入 `cd` 和空格，把文件夹拖进窗口后回车。每次只运行自己系统的一行。Windows 找不到 `py` 时，先检查 `python --version`，符合要求可用 `python` 替换 `py -3`。
 
@@ -13,7 +13,7 @@
 | 创建 | `py -3 -IB connect.py demo` | `python3 -IB connect.py demo` |
 | 核对 | `py -3 -IB connect.py status "$HOME/WH-Lab"` | `python3 -IB connect.py status "$HOME/WH-Lab"` |
 
-看到 `ready` 即可。首次没有备用版本，显示 `rollback unavailable` 正常。重跑不会覆盖已有目录，可在 `demo` 后加 `"$HOME/WH-Lab-2"` 并同步替换后续路径。保留解压目录以便卸载。只想离线看结果可单独运行 [wh.py demo --watch](../README.zh-CN.md)，它生成已做完的 `night-garden`，与本页的空白练习项目分开。
+看到 `ready` 即可。首次没有备用版本，显示 `rollback unavailable` 正常。重跑不会覆盖已有目录，可在 `demo` 后加 `"$HOME/WH-Lab-2"` 并同步替换后续路径。保留解压目录以便卸载。只想离线看结果可单独运行 [wh.py demo --board](../README.zh-CN.md)，它生成已做完的 `night-garden`，与本页的空白练习项目分开。
 
 ## 2　在 Codex 里说一句话
 
@@ -32,7 +32,7 @@ Windows PowerShell
 ```powershell
 cd "$HOME/WH-Lab"
 $wh = ".agents/skills/windy-research/bin/current.pyz"
-py -3 -IB $wh watch
+py -3 -IB $wh board --watch --open
 ```
 
 macOS 终端
@@ -40,13 +40,20 @@ macOS 终端
 ```bash
 cd "$HOME/WH-Lab"
 wh=".agents/skills/windy-research/bin/current.pyz"
-python3 -IB "$wh" watch
+python3 -IB "$wh" board --watch --open
 ```
 
-每 3 秒刷新。按 **Ctrl+C** 停止面板。新开终端要重做前两行。改最后一行的 `watch` 即可换功能。
+工作台每 4 秒更新本地网页，不开服务器。先在左侧选“任务进度”，若尚未建题会看到提示。默认没有真实用量。按 **Ctrl+C** 结束刷新，页面改为离线快照。关闭浏览器标签不会停止写入。新开终端要重做前两行。把最后一行的 `board --watch --open` 换成表中命令即可。
+
+若要带着模拟数值看项目，停止上一个刷新进程后再运行 `board --watch --open --samples usage.json`。要看真实用量时请本人在本地选来源，不要把日志贴到对话里。
 
 | 替换为 | 得到什么 |
 |---|---|
+| `board --stop` | 从同一项目另一个终端停止前台刷新 |
+| `board --deep --open` | 重新核验依赖，生成静态页面 |
+| `board --watch --open --task 任务号 --codex "单个日志的完整路径"` | 观察所选会话的任务时间窗口。累计量没有基线时可为未知 |
+| `handoff` | 查看上次检查点、失败例、阻塞和下一步。多任务时加编号 |
+| `report --day today --format html --details` | 输出含本地研究明细的日报。请勿直接转发 |
 | `watch --once` | 只显示一次进度，默认不读用量日志 |
 | `watch --samples usage.json` | 同一项目进度和模拟的 350 Token，缓存 90 已计入输入 300 |
 | `watch --codex "session.jsonl"` | 用已获准的单个本地日志完整路径替换引号内示例。首个累计值作基线，缺项未知 |
@@ -58,7 +65,7 @@ python3 -IB "$wh" watch
 
 ## 4　换一次对话
 
-先确认 `recall` 有记录。在同一台电脑、同一个本地项目里开启新对话，发送下一句。
+先用 `handoff` 核对任务编号，确认 `recall` 有记录。在同一台电脑、同一个本地项目里开启新对话，发送下一句。
 
 > $windy-research 接续上次夜花园任务，先核原件和检查点，逐行复核 8 lx 边界，裁定后保存并审计。
 
@@ -74,4 +81,6 @@ python3 -IB "$wh" watch
 | 回滚 | `py -3 -IB connect.py rollback "$HOME/WH-Lab"` | `python3 -IB connect.py rollback "$HOME/WH-Lab"` |
 | 卸载 | `py -3 -IB connect.py uninstall "$HOME/WH-Lab"` | `python3 -IB connect.py uninstall "$HOME/WH-Lab"` |
 
-备用程序只在安装过两个不同且技能说明一致的构建后可用。技能说明被改动时，先对照原安装包保留编辑。回滚只交换程序，项目数据保持原样。卸载后重开 Codex，项目里的技能和受管程序已移除，原件、检查点、忽略规则和可能的锁文件保留。备份时不要只复制 Git 跟踪文件。私有项目须自行排除账本、快照和敏感文件，避免提交或同步。
+需要先安装两个不同的受管版本才有备用程序。此安装器识别未改动的原版 0.2.1，在升级时备份其技能正文，回退时一同恢复。自改的技能说明请先保留，遇版本不明时不要覆盖。回滚后用对应版本的工具读取老项目，0.2.1 无法核验新版依赖和授权。项目数据不会跟着程序回退。卸载后先用本页第 1 步的 status 核对，正常移除会显示 `not installed · 未安装`。再重开 Codex，项目里的技能和受管程序已移除，原件、检查点、忽略规则和可能的锁文件保留。备份时不要只复制 Git 跟踪文件。私有项目须自行排除账本、快照和敏感文件，避免提交或同步。
+
+如果安装或回滚被打断，先用同一工具目录的 `connect.py status` 查看。若提示操作未完成，请用同一个安装包重试原来的 `install`、`rollback` 或 `uninstall`。看到 `recovered` 后先核版本，不要连续回滚。首次用 `demo` 创建了练习文件却没装完时，对已经创建的项目目录执行 `install`，避免覆盖已有内容。

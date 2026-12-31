@@ -7,7 +7,7 @@ from pathlib import Path
 import tomllib
 from zipfile import ZipFile
 
-from install import MODULES, write_member
+from install import MODULES, RESOURCES, write_member
 from windyharness import __version__
 from windyharness.store import read
 
@@ -26,6 +26,7 @@ def assemble(wheel_directory, source):
     base = f"windyharness-{__version__}"
     info = base + ".dist-info"
     files = {f"windyharness/{m}.py": source(f"windyharness/{m}.py") for m in MODULES}
+    files.update({name: source(name) for name in RESOURCES})
     for name in ("LICENSE", "NOTICE.md", "notices/agy-auto-context-MIT.txt", "notices/pstack-MIT.txt"):
         files[f"{info}/{name}"] = source(name)
     files[f"{info}/METADATA"] = (

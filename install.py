@@ -15,7 +15,8 @@ sys.path.insert(0, str(ROOT))
 from windyharness.store import atomic, digest, encode, load, read, require, safe_dir
 
 MODULES = """__init__ __main__ store context usage dashboard cli duet broker jobs
-sandbox benchmark parcel demo watch""".split()
+sandbox benchmark parcel demo watch doctor workspace board bridge permit recovery memory comparison reports printout""".split()
+RESOURCES = ["windyharness/workbench.html"]
 STATE = ".windyharness.json"
 NAMES = ("current.pyz", "previous.pyz")
 ACTIONS = ("install", "rollback", "uninstall")
@@ -37,6 +38,8 @@ def package():
                      "from windyharness.cli import main\nraise SystemExit(main())\n")
         for module in MODULES:
             name = f"windyharness/{module}.py"
+            write_member(archive, name, read(ROOT / name))
+        for name in RESOURCES:
             write_member(archive, name, read(ROOT / name))
     return output.getvalue()
 
@@ -93,7 +96,7 @@ def publish(path, body):
         atomic(path, body, new=not path.exists())
 
 
-def complete(prefix, state, bodies):
+def complete(prefix, state, bodies, paired=None):
     """中断后只接受三个合法落点。先换备用，再换当前，最后写入稳定摘要。"""
     require(set(state) == {"hashes", "action", "legacy", "payload", "target"}
             and isinstance(state["payload"], str), "invalid transaction format")
@@ -114,6 +117,9 @@ def complete(prefix, state, bodies):
         if actual[1] != fallback or (prefix / NAMES[1]).is_symlink():
             publish(prefix / NAMES[1], bodies[0] if fallback else None)
         publish(prefix / NAMES[0], target)
+    if paired is not None:
+        # 项目技能的说明文件在外层更新，先让外层记录最终版本，再提交程序摘要。
+        paired(after)
     if target is None:
         (prefix / STATE).unlink()
         return "removed managed binaries, retained project records"
@@ -121,7 +127,7 @@ def complete(prefix, state, bodies):
     return f"{prefix / NAMES[0]} -> {active}"
 
 
-def manage(prefix, action):
+def manage(prefix, action, *, paired=None):
     require(action in ACTIONS, "invalid action")
     require(not prefix.drive or prefix.is_absolute(), "drive-relative prefix")
     prefix = prefix.absolute()
@@ -141,7 +147,7 @@ def manage(prefix, action):
             # 仅重试同一命令。异名操作不能代为卸载，重试回滚也不能切换两次。
             require(state["action"] in ACTIONS, "invalid pending action")
             require(action == state["action"], f"unfinished {state['action']}, retry that action first")
-            result = complete(prefix, state, bodies)
+            result = complete(prefix, state, bodies, paired)
             return f"recovered {action}, {result}. Check version before another action."
         current, previous = bodies
         require(current is not None or previous is None, "missing current binary")
@@ -165,7 +171,7 @@ def manage(prefix, action):
                      target=digest(target) if target else None,
                      payload=b64encode(target or b"").decode("ascii"))
         atomic(path, encode(state), new=not managed)
-        return complete(prefix, state, bodies)
+        return complete(prefix, state, bodies, paired)
 
 
 if __name__ == "__main__":

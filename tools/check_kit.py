@@ -24,6 +24,59 @@ def call(cwd, *args, code=0):
     return result.stdout
 
 
+def preview_only(parent, command):
+    """压缩程序也必须能识别自身版本和批准的材料。仅检查预览，不核准、不连接。"""
+    with tempfile.TemporaryDirectory(dir=parent) as tmp:
+        directory = Path(tmp)
+        def run(*args):
+            return json.loads(call(directory,*command,*args))
+        def save(name, data):
+            (directory/name).write_text(json.dumps(data),encoding="utf-8")
+        (directory/"share").mkdir()
+        sample = "plot,lux\nivy,11\n"
+        (directory/"share/toy.csv").write_bytes(sample.encode())
+        save("spec.json", dict(goal="Check one fictional reading",revision="v1",
+                               classification="synthetic",files=["toy.csv"]))
+        save("initial.json", dict(hypothesis="light",finding="local finding stays private",
+             evidence=[["toy.csv",1,2]],assumptions=["lux"],failures=[],open=[],experiments=[]))
+        task = run("plan","spec.json","--route","research","--external","--limit","2")["task"]
+        run("seal",task,"initial.json")
+        view = run("permit","preview",task,"--limit","2")
+        require(view["files"] == {"toy.csv": sample} and "local finding stays private" not in str(view)
+                and view["sent"] == 0, "Unexpected preview body")
+        require(run("permit","status")["used"] == 0 and run("overview")["tasks"][0]["calls"] == 0,
+                "Preview must stay local")
+
+
+def beta_paths(directory, command):
+    """跨安装入口执行同一份回放与原件检查。不使用浏览器、外部账号或任何网络。"""
+    def run(*args):
+        return call(directory,*command,*args)
+
+    preview_only(directory.parent,command)
+    result = json.loads(run("doctor","--json","--deep"))
+    require(result["model_requests"] == 0 and not result["issues"], "Project diagnosis")
+    review = next(t for t in json.loads(run("overview"))["tasks"] if t["mode"] == "engineering")
+    key = review["task"]
+    status = json.loads(run("handoff",key[:12],"--json"))["selected"]
+    require(status["task"] == key and status["health"] == "current" and
+            len(status["parents"]) == 1, "Pinned handoff")
+    require(len(json.loads(run("impact","--file","garden.csv"))["tasks"]) == 2, "Impact")
+    require(json.loads(run("memory","garden"))["matches"] == 2, "Memory")
+    require(json.loads(run("permit","status"))["used"] == 0, "Unexpected model spend")
+    run("board","--receipts","--deep")
+    page = directory/"private/pstack/windy-v1/workbench/index.html"
+    body = page.read_text(encoding="utf-8")
+    require("<!--SNAPSHOT-->" not in body and "项目总览" in body and
+            "garden.csv" not in body and '"reports":1' in body, "Private workbench")
+    data = json.loads(run("report","--format","html","--day","today","--receipts"))
+    report = Path(data["saved"])
+    require(digest(report.read_bytes()) == data["sha256"] and "研究报告" in report.read_text(encoding="utf-8"),
+            "Daily report")
+    require(json.loads(run("compare","../weeks/pairs.json","--json"))["real_drop_fraction"] is None,
+            "Simulated data reported as savings")
+
+
 def exercise(root):
     archive = make(root / "dist")
     with ZipFile(archive) as kit:
@@ -40,17 +93,25 @@ def exercise(root):
     require((skill / "SKILL.md").is_file(), "Missing skill instructions")
     program = skill / "bin/current.pyz"
     print(digest(program.read_bytes()), " current.pyz")
+    call(practice,*py,program,"doctor","--deep")
+    twin = json.loads(call(root,*py,program,"demo","双席 twin","--duet","--json"))
+    require(twin["replay_calls"] == 2 and twin["model_calls"] == 0,"Replay sample")
+    call(root,*py,program,"compare","--demo","weeks")
+    review = root/twin["folder"]
+    beta_paths(review,[*py,program])
     call(practice, *py, program, "panel", "--out", "progress.json")
     json.loads((practice / "progress.json").read_text(encoding="utf-8"))
     require("350" in call(practice, *py, program, "watch", "--samples", "usage.json", "--once"),
             "Missing practice samples")
     call(source, *py, "connect.py", "uninstall", practice)
+    require("not installed" in call(source,*py,"connect.py","status",practice), "Removal status")
     require(not program.exists() and (practice / "garden.csv").exists(), "Skill cleanup")
     prefix = root / "安装 dir"
     call(root, *py, source / "install.py", "install", "--prefix", prefix)
     result = json.loads(call(root, *py, prefix / "current.pyz", "demo", "夜花园 A", "--json"))
     require(result["phase"] == "closed" and result["calls"] == 0, "Unexpected demo state")
     project = root / result["folder"]
+    beta_paths(review,[*py,prefix/"current.pyz"])
     call(root, *py, source / "install.py", "uninstall", "--prefix", prefix)
     require(not (prefix / "current.pyz").exists(), "Zipapp still present")
 
@@ -67,6 +128,7 @@ def exercise(root):
         call(root, *pip, "install", "--no-index", "--no-deps", package)
         version = call(project, command, "--version").strip()
         require(version == call(root, *py, source / "wh.py", "--version").strip(), "CLI version")
+        beta_paths(review,[command])
         output = call(project, python, "-IB", "-m", "windyharness", "watch", "--samples", "usage.json", "--once")
         require("模拟" in output and "350" in output, "Invalid counters")
         require("350" not in call(project, command, "watch", "--once").split("用量来源")[-1], "Automatic import")
@@ -74,7 +136,7 @@ def exercise(root):
         require(audit["changed"] == [] and audit["check"] == "integrity_only", "Changed evidence")
         call(root, *pip, "uninstall", "-y", "windyharness")
         require(not command.exists() and (project / "garden.csv").exists(), "Unexpected deletion")
-    print(f"{version} - ZIP / project skill / zipapp / wheel / source / CLI / audit / uninstall OK")
+    print(f"{version} - ZIP / project skill / zipapp / wheel / source / CLI / audit / handoff / offline preview / replay / board / report / uninstall OK")
 
 
 if __name__ == "__main__":

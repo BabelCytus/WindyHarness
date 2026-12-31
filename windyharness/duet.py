@@ -23,7 +23,7 @@ class NotSent(Exception):
 
 def create(project, spec):
     allowed = {"goal", "mode", "revision", "files", "classification", "transport",
-               "step_limit", "challenge_limit", "second_task"}
+               "step_limit", "challenge_limit", "second_task", "route"}
     require(isinstance(spec, dict) and spec.keys() <= allowed, "计划字段无效")
     mode = spec["mode"]
     require(mode in ROLES, "未知的分工模式")
@@ -43,6 +43,11 @@ def create(project, spec):
                   model=MODEL if second else None, inventory=broker.inventory(data),
                   step_limit=spec.get("step_limit", 6), challenge_limit=spec.get("challenge_limit", 2),
                   prefix=PROMPT_VERSION)
+    if "route" in spec:
+        from .bridge import ROUTES
+        route = spec["route"]
+        require(route in ROUTES and ROUTES[route][0] == mode, "分工与通道不符")
+        config.update(route=route, primary=ROUTES[route][1])
     for name in ("step_limit", "challenge_limit"):
         require(type(config[name]) is int and 1 <= config[name] <= 32, "需明确有限轮数 1–32")
     # 限额和显示名变化不产生新任务。变更研究方案要显式修订，保留旧版。
@@ -211,16 +216,22 @@ class Run:
                 result["max_requests"] = remaining
         return result
 
-    def send(self, client, approval, *, scoped=False):
+    def send(self, client, approval, *, scoped=False, permit=None):
+        require(self.plan["transport"] != "agy" or (permit and not scoped),
+                "外部传输须使用 permit，逐次检查预算")
         preview = self.preview(full=scoped)
         ticket = preview.get("scope_ticket" if scoped else "request")
         require(ticket and approval == ticket and client.transport == self.plan["transport"],
                 "预览已失效、授权不符或混用了模拟与真实通道")
+        if self.plan["transport"] == "agy":
+            from .permit import check_reservation
+            check_reservation(self, preview, permit)
         while True:
             request = preview["request"]
             self.log.add("attempt", round=self.round, request=request, authorization=ticket,
                          prompt_sha256=digest(preview["prompt"].encode()),
-                         sent_bytes=len(preview["prompt"].encode()), scoped=scoped)
+                         sent_bytes=len(preview["prompt"].encode()), scoped=scoped,
+                         **({"permit": permit} if permit else {}))
             try:
                 response, receipt = client.call(preview["prompt"])
             except NotSent as exc:
@@ -348,7 +359,8 @@ class Run:
     def decide(self, decision):
         require(self.phase in ("local_review", "exchanged", "joint_review", "stalled", "budget_stop",
                                "blocked", "uncertain", "unverified"), "尚不能裁定")
-        require(decision.keys() == {"method", "finding", "evidence", "unresolved"} and
+        required = {"method","finding","evidence","unresolved"}
+        require(required <= decision.keys() <= required | {"depends_on","jobs","claim"} and
                 nonempty(decision["finding"]) and isinstance(decision["unresolved"], list)
                 and all(nonempty(i) for i in decision["unresolved"]), "需说明裁定与未决项")
         require(decision["method"] in ("experiment", "derivation", "unresolved"), "需本机读数或推导")
@@ -364,15 +376,19 @@ class Run:
             require(not relative(ref).casefold().startswith("private/pstack/windy-v1/"), "席位结论不能代替独立证据")
             require((self.project / ref).stat().st_size > 0, "空证据")
             refs[ref] = sha_file(self.project, ref)
+        from . import memory
+        pins = memory.dependencies(self, decision)
         self.log.add("closed", area="codex", data=dict(decision, hashes=refs),
-                     pending=len(decision["unresolved"]))
+                     pending=len(decision["unresolved"]), **pins)
+
+    def sources(self):
+        inputs = {"share/"+name: info["sha256"] for name,info in self.plan["inventory"].items()}
+        return [inputs, *[e["local_pins"] for e in self.log.items("local")],
+                *[self.log.body(e)["hashes"] for e in self.log.items("closed")]]
 
     def audit(self):
         changed = []
-        inputs = {"share/"+name: info["sha256"] for name,info in self.plan["inventory"].items()}
-        sources = [inputs, *[e["local_pins"] for e in self.log.items("local")],
-                   *[self.log.body(e)["hashes"] for e in self.log.items("closed")]]
-        for pins in sources:
+        for pins in self.sources():
             for ref, expected in pins.items():
                 try:
                     if sha_file(self.project, ref) != expected:
@@ -380,8 +396,21 @@ class Run:
                 except (OSError, ValueError):
                     changed.append(ref)
         self.check_receipts()
-        return dict(self.status(), changed=changed, events=len(self.log.events),
-                    pending=self.last.get("pending"), check="stale" if changed else "integrity_only")
+        if any("recovery" in e for e in self.log.events):
+            from . import recovery
+            recovery.verify(self)
+        result = dict(self.status(), changed=sorted(set(changed)), events=len(self.log.events),
+                      pending=self.last.get("pending"), check="stale" if changed else "integrity_only")
+        if self.phase == "closed" and (self.last.get("parents") or self.last.get("job_heads")
+                                       or "claim" in self.log.body(self.last)
+                                       or (self.folder.parents[1]/"memory"/self.key).exists()):
+            from . import memory
+            node = memory.Index(self.project).nodes[self.key]
+            result.update(changed=node["changed"], health=node["health"], blocked_by=node["blocked_by"],
+                          conflicts=node["conflicts"])
+            if node["health"] in memory.PROBLEMS:
+                result.update(check="needs_review",issues=[node["health"]])
+        return result
 
     def check_receipts(self):
         for e in self.log.events:

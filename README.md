@@ -1,27 +1,37 @@
-# WindyHarness 0.2.1 · Local trial
+# WindyHarness 0.3.0-beta.2 · Public prerelease
 
-[Download ZIP](https://github.com/BabelCytus/WindyHarness/releases/tag/v0.2.1) · [中文 PDF 教程](https://github.com/BabelCytus/WindyHarness/releases/download/v0.2.1/WindyHarness-0.2.1-zh-CN.pdf) · [Codex 快速接入](docs/first-project.zh-CN.md)
+[Start here](00-START.html) · [简体中文](README.zh-CN.md) · [Codex 快速接入](docs/first-project.zh-CN.md) · [Protocol](PROTOCOL.md) · [Feedback](FEEDBACK.md)
 
-Choose **WindyHarness-0.2.1.zip** under Assets. GitHub's automatic source archives omit the prebuilt wheel.
+Keep project evidence, counterexamples and checkpoints together. Resume a project in another chat and find downstream decisions affected by a changed file. Offline by default, with a Chinese workbench and a scriptable CLI.
 
-[Start here](00-START.html) · [简体中文](README.zh-CN.md) · [Usage monitor](docs/watch.md) · [Protocol](PROTOCOL.md) · [Feedback](FEEDBACK.md)
+**中文体验包**　[下载 ZIP](https://github.com/BabelCytus/WindyHarness/releases/download/v0.3.0-beta.2/WindyHarness-0.3.0-beta.2-Trial.zip) · [20 页中文教程](https://github.com/BabelCytus/WindyHarness/releases/download/v0.3.0-beta.2/WindyHarness-0.3.0-beta.2-zh-CN.pdf) · [中文上手指南](README.zh-CN.md)
 
-Keep the question, initial assessment, counterexamples and evidence versions in the project. Resume from a checkpoint and check whether the original evidence changed. The CLI and examples use Python 3.11+ and the standard library. No account, model, plugin or paid service is required.
+Extract the trial and open `WH-Trial/00-先读我.html` to explore a fictional garden project in your browser, even without Python. To run the tools, extract the enclosed **WindyHarness-0.3.0-beta.2.zip** or [get the standalone kit](https://github.com/BabelCytus/WindyHarness/releases/download/v0.3.0-beta.2/WindyHarness-0.3.0-beta.2.zip). [All downloads and checksums](https://github.com/BabelCytus/WindyHarness/releases/tag/v0.3.0-beta.2). The automatic GitHub source archives omit the wheel.
 
-## Try it in a minute
+## What you can do in 0.3
 
-Extract the full ZIP into a short, private local path. Avoid shared or synced folders and links. Open a terminal beside `wh.py`.
+- **Pick up a project in a new chat.** Record the initial assessment, counterexamples and failed attempts. Run `handoff` to find the next step.
+- **Find decisions affected by changed inputs.** Use `impact` to follow recorded dependencies and `audit` to check evidence.
+- **Review progress and usage.** Switch between tasks, evidence and usage in the offline workbench. Export reports when needed. No session log is selected by default.
+- **Plan a review.** Start solo or replay two roles locally. A live second model requires a separately configured Linux isolation environment, a compatible adapter and explicit approval.
 
-| System | First run |
-|---|---|
-| Windows PowerShell | `py -3 -IB wh.py demo --watch` |
-| Linux or macOS | `python3 -IB wh.py demo --watch` |
+The kit includes a wheel labeled `0.3.0b2`. Python 3.11+ and its standard library are sufficient for the core, offline exercises and printable HTML. No paid service or account is required for those paths.
 
-If the Windows launcher is unavailable, check `python --version` and use `python` in place of `py -3`.
+## Try the garden
 
-The fictional night garden has a limit of 8 lx. In `night-garden/garden.csv`, ivy on line 4 measures 11 lx and moss meets the limit exactly. The demo seals a hypothesis, checks column counts against individual rows and saves the result. The Chinese terminal monitor shows one closed task, one counterexample and 350 simulated tokens. **Ctrl+C** stops it. Existing directories are preserved. Use `demo garden-2 --watch` for another run or `demo --json` for a machine-readable result.
+Extract the entire ZIP into a short, private local path. Avoid shared or synced folders and links. Open a terminal beside `wh.py`.
 
-For a chart, open [panel.html](panel.html) and select `night-garden/panel.json`. The browser displays a local snapshot. The terminal refreshes live.
+| Goal | Windows PowerShell | macOS or Linux |
+|---|---|---|
+| Check prerequisites | `py -3 -IB wh.py doctor` | `python3 -IB wh.py doctor` |
+| Open the exercise | `py -3 -IB wh.py demo --board` | `python3 -IB wh.py demo --board` |
+| Replay two roles | `py -3 -IB wh.py demo twin --duet --board` | `python3 -IB wh.py demo twin --duet --board` |
+
+If the Windows launcher is unavailable, verify `python --version` and replace `py -3` with `python`. If opening the page fails, use the printed HTML path. Each demo requires a new directory. Specify another name after `demo` to repeat it.
+
+The first exercise creates `night-garden`. Look for ivy on line 4 of garden.csv, 11 lx against a limit of 8 lx. Moss meets the limit exactly. The example shows 350 simulated tokens and one counterexample. The second creates `twin`. Select the review to see two replay steps and one scripted report. Neither exercise calls a model.
+
+From the new `night-garden` directory try `python3 -IB ../wh.py handoff`, `python3 -IB ../wh.py report --details --format html` and `python3 -IB ../wh.py board --watch --open --samples usage.json`. The last command refreshes a local file every four seconds. Stop it with **Ctrl+C** or `board --stop` from the same project in another terminal. Closing a browser tab leaves the foreground writer running.
 
 ## One sentence in Codex
 
@@ -31,7 +41,14 @@ From the extracted kit run `py -3 -IB connect.py demo` on Windows or `python3 -I
 
 In a new chat in that same project, ask the skill to resume the garden task, inspect the original rows and checkpoint, verify the inclusive boundary, decide, save and audit. Check for the same full task ID. Review any changed evidence before continuing. Codex uses your account and its own data settings.
 
-For an existing project run `python3 -IB connect.py install PROJECT` in the kit directory, replacing PROJECT with a quoted local path. On Windows substitute `py -3` for `python3`. Use `status`, `rollback` or `uninstall` in place of `install`. Rollback exchanges two distinct managed builds with matching skill text. Save your work and back up the whole project first. Uninstall keeps project files, the journal and coordination files. To monitor progress from the project run `python3 -IB .agents/skills/windy-research/bin/current.pyz watch`. Add `--samples usage.json` in WH-Lab for simulated numbers. Use `panel --out progress.json` to write a new UTF-8 snapshot.
+For an existing project run `python3 -IB connect.py install PROJECT` in the kit directory, replacing PROJECT with a quoted local path. On Windows substitute `py -3` for `python3`. Use `status`, `rollback` or `uninstall` in place of `install`. Rollback exchanges two managed builds. The installer also recognizes the original 0.2.1 project skill and restores its matching instructions. Save your work and back up the whole project first. Uninstall keeps project files, the journal and coordination files. To monitor progress from the project run `python3 -IB .agents/skills/windy-research/bin/current.pyz watch`. Add `--samples usage.json` in WH-Lab for simulated numbers. Use `panel --out progress.json` to write a new UTF-8 snapshot.
+
+## Resume, review and measure
+
+- Use `handoff` to choose one task, `memory WORDS --history` to find prior checks, and `impact --file FILE` to follow changes across pinned decisions and registered jobs. A closed task can require review.
+- Use `board --deep` for a full evidence check. Add `--details` to include locally authored notes. The [source guide](docs/watch.md) explains task-scoped counters, receipts and unknown fields.
+- `report --day today --format html` exports a local daily report. Omit the day for the full project. Add `--details` for goals, evidence references and open issues. Print HTML to PDF in a browser. Direct PDF export is optional and requires local ReportLab.
+- `compare --demo trial-weeks` creates fictional paired weeks. Treat its percentages as a formula check. Actual savings require comparable complete observed weeks with matching quality reviews.
 
 ## Optional installation
 
@@ -41,7 +58,7 @@ Windows PowerShell
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-index --no-deps .\wheels\windyharness-0.2.1-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install --no-index --no-deps .\wheels\windyharness-0.3.0b2-py3-none-any.whl
 .\.venv\Scripts\windyharness.exe --version
 .\.venv\Scripts\python.exe -IB -m windyharness overview
 ```
@@ -50,7 +67,7 @@ Linux / macOS
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install --no-index --no-deps wheels/windyharness-0.2.1-py3-none-any.whl
+.venv/bin/python -m pip install --no-index --no-deps wheels/windyharness-0.3.0b2-py3-none-any.whl
 .venv/bin/windyharness --version
 .venv/bin/python -IB -m windyharness overview
 ```
@@ -85,12 +102,12 @@ Run from the project root. Prefix each subcommand below with the installed comma
 
 Ask Codex to use the [optional skill](skills/windy-research/SKILL.md) in solo mode, inspect evidence before resuming, retain failed cases and finish with a checkpoint and audit. No skill is automatically installed. The CLI leaves host settings and reasoning choices alone.
 
-The protocol follows the pstack division of work. The primary thread handles solo tasks. A blind reviewer sees the question, engineering reviews trace the implementation, and research reviews can inspect approved evidence. Seal assessments separately before exchange. Challenge only with new evidence. The standalone CLI cannot send requests. The parcel example (`python3 -IB examples/demo.py parcel-demo`) and `benchmark` use scripted participants. They cannot measure model quality or subscription savings.
+The protocol follows the pstack division of work. The primary thread handles solo tasks. A blind reviewer sees the question, engineering reviews trace the implementation, and research reviews can inspect approved evidence. Seal assessments separately before exchange. Challenge only with new evidence. The standalone kit provides local and replay paths. Only an explicitly approved, separately provisioned host can perform real reviews through the [bounded adapter](PROTOCOL.md). The parcel example (`python3 -IB examples/demo.py parcel-demo`) and `benchmark` use scripted participants. They cannot measure model quality or subscription savings.
 
-A real second seat such as Neon needs a separately trusted host adapter, account checks and current consent. If a host provides `dispatch.py duet`, verify the version and project location first. No pstack installation is required here. Only cleared public or synthetic materials belong under `share/`. Exclude answers, credentials and private data. Review and separately approve any proposed program. Execution requires Linux, system Python, Bubblewrap, libseccomp and successful isolation. There is no fallback to host execution.
+A real second seat such as Neon needs a separately trusted host adapter, account checks and current consent. The optional bridge checks a specific pair of pstack scripts on Linux. See `doctor --pstack ABSOLUTE_DISPATCH_PATH`. A matching digest alone cannot establish account or isolation readiness. No pstack installation is required here. Only cleared public or synthetic materials belong under `share/`. Exclude answers, credentials and private data. Review and separately approve any proposed program. Execution requires Linux, system Python, Bubblewrap, libseccomp and successful isolation. There is no fallback to host execution.
 
 ## Privacy and testing
 
 Local records live in `private/pstack/windy-v1/`. The tool uploads no logs, starts no web service and changes no user-level settings. Keep snapshots and redirected output private. POSIX checks ledger ownership and mode. Windows relies on inherited private directory permissions without a full ACL audit. Use a project root shorter than 70 characters on systems with legacy path limits. The local account is trusted. Digests cannot protect against a same-user rewrite of the whole journal.
 
-See [GitHub Actions](https://github.com/BabelCytus/WindyHarness/actions) for results by revision. The [manual matrix](.github/workflows/portable.yml) covers all three systems with Python 3.11–3.15. Run `python3 -IB -m unittest discover -s tests -v` locally, optionally with `WH_TEST_SANDBOX=1` on compatible Linux hosts. Run `python3 -IB tools/check_kit.py` with venv and pip for a disposable installation check. To build locally, review [RELEASE.txt](RELEASE.txt) and run `python3 -IB tools/package_trial.py EMPTY_DIRECTORY`. The kit adds a wheel and internal SHA256SUMS to those sources. Keep LF line endings. Fixed ZIP metadata and stored entries avoid host-specific compression differences. See [MIT license and attribution](NOTICE.md). [Send only redacted reproduction steps](FEEDBACK.md).
+The [test matrix](.github/workflows/portable.yml) covers Windows, macOS and Linux with Python 3.11–3.15. See [individual GitHub Actions runs](https://github.com/BabelCytus/WindyHarness/actions/workflows/portable.yml). Hosted checks cover the CLI, packaging and exercises. Desktop sign-in and live model integrations require separate verification. Run `python3 -IB -m unittest discover -s tests -v` locally, optionally with `WH_TEST_SANDBOX=1` on compatible Linux hosts. Run `python3 -IB tools/check_kit.py` with venv and pip for a disposable installation check. To build locally, review [RELEASE.txt](RELEASE.txt) and run `python3 -IB tools/package_trial.py EMPTY_DIRECTORY`. The kit adds a wheel and internal SHA256SUMS to those sources. Keep LF line endings. Fixed ZIP metadata and stored entries avoid host-specific compression differences. See [MIT license and attribution](NOTICE.md). [Send only redacted reproduction steps](FEEDBACK.md).

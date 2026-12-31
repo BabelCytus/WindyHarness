@@ -9,6 +9,7 @@ from . import dashboard, usage
 from .store import load, regular, require, signature
 
 
+PRIORITY = {"wait", "verify_delivery", "check_receipt", "original_version"}
 ACTIONS = {
     "wait": "等待写入", "verify_delivery": "核交付，勿重发", "check_receipt": "核本地回执",
     "original_version": "用原版恢复", "seal": "封存初判", "verify": "本地复核",

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from build_wheel import assemble
 from install import write_member
-from windyharness import __version__
+from windyharness import RELEASE
 from windyharness.store import digest, read, relative, require
 
 
@@ -39,7 +39,7 @@ def make(dest):
             raise ValueError(f"Missing wheel input in approved sources: {exc}") from None
         files["wheels/" + wheel] = (Path(tmp) / wheel).read_bytes()
     files["SHA256SUMS"] = "".join(f"{digest(data)}  {path}\n" for path, data in sorted(files.items())).encode()
-    folder = f"WindyHarness-{__version__}"
+    folder = f"WindyHarness-{RELEASE}"
     dest.mkdir(parents=True, exist_ok=True)
     require(not any(dest.iterdir()), "Choose an empty output directory")
     path = dest / (folder + ".zip")
