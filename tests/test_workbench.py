@@ -1,5 +1,6 @@
 """虚构工作台。检查阶段、读数覆盖、手工标注边界和前台停止路径。"""
 from pathlib import Path
+import io
 import json
 import sys
 import subprocess
@@ -150,7 +151,20 @@ class Workbench(unittest.TestCase):
 
     def test_creates_one_demo(self):
         from windyharness import cli
-        with patch("webbrowser.open") as show, patch("pathlib.Path.cwd",return_value=self.root):
-            self.assertEqual(cli.run(["demo","sample","--board"]),0)
-            show.assert_called_once()
+        # Windows 重定向可能从旧代码页开始。用正式入口核对中文输出和重复建目录的错误。
+        def redirected():
+            return self.enterContext(io.TextIOWrapper(io.BytesIO(), encoding="cp1252"))
+
+        page = self.root / "sample/private/pstack/windy-v1/workbench/index.html"
+        with (patch("webbrowser.open") as show, patch("pathlib.Path.cwd", return_value=self.root),
+              patch("sys.argv", ["wh.py", "demo", "sample", "--board"]), patch("os.umask"),
+              patch("sys.stdout", redirected()) as out, patch("sys.stderr", redirected()) as err):
+            self.assertEqual(cli.main(), 0)
+            out.flush()
+            self.assertIn("夜花园", out.buffer.getvalue().decode("utf-8"))
+            self.assertTrue(page.is_file())
+            self.assertEqual(cli.main(), 2)
+            err.flush()
+            self.assertIn("目录已存在", err.buffer.getvalue().decode("utf-8"))
+            show.assert_called_once_with(page.as_uri())
         self.assertEqual(self.sample()["tasks"][0]["reports"],0)
